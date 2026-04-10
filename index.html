@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ludo Market | AI-Powered Toy Marketplace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "inverse-surface": "#000e26",
+          "inverse-on-surface": "#8a9dc5",
+          "on-secondary-fixed": "#4f2c00",
+          "tertiary": "#6d5a00",
+          "surface-container-low": "#ecf0ff",
+          "inverse-primary": "#65a7ef",
+          "surface-container-high": "#d7e2ff",
+          "surface-variant": "#ceddff",
+          "on-primary-fixed-variant": "#003055",
+          "surface-container-lowest": "#ffffff",
+          "on-tertiary-container": "#594a00",
+          "error-dim": "#9f0519",
+          "secondary": "#874e00",
+          "on-secondary": "#fff0e5",
+          "surface": "#f5f6ff",
+          "on-tertiary-fixed": "#433700",
+          "on-surface-variant": "#485c80",
+          "on-surface": "#1a2e50",
+          "on-primary": "#edf3ff",
+          "on-secondary-container": "#6a3c00",
+          "secondary-fixed-dim": "#ffb467",
+          "secondary-fixed": "#ffc791",
+          "secondary-container": "#ffc791",
+          "on-error": "#ffefee",
+          "tertiary-fixed-dim": "#edc600",
+          "on-primary-container": "#002746",
+          "tertiary-container": "#fdd400",
+          "on-tertiary": "#fff2ce",
+          "surface-tint": "#005e9f",
+          "error": "#b31b25",
+          "on-background": "#1a2e50",
+          "on-tertiary-fixed-variant": "#645300",
+          "background": "#f5f6ff",
+          "surface-bright": "#f5f6ff",
+          "primary-dim": "#00528c",
+          "primary-container": "#65a7ef",
+          "error-container": "#fb5151",
+          "outline": "#64779d",
+          "tertiary-fixed": "#fdd400",
+          "on-primary-fixed": "#000001",
+          "surface-dim": "#c1d5ff",
+          "surface-container": "#dfe8ff",
+          "primary": "#005e9f",
+          "secondary-dim": "#764400",
+          "on-secondary-fixed-variant": "#774400",
+          "on-error-container": "#570008",
+          "primary-fixed-dim": "#579ae0",
+          "tertiary-dim": "#5f4e00",
+          "primary-fixed": "#65a7ef",
+          "surface-container-highest": "#ceddff",
+          "outline-variant": "#9aadd6"
+        },
+        borderRadius: {
+          "DEFAULT": "1rem",
+          "lg": "2rem",
+          "xl": "3rem",
+          "full": "9999px"
+        },
+        fontFamily: {
+          "headline": ["Plus Jakarta Sans"],
+          "body": ["Manrope"],
+          "label": ["Manrope"],
+          "plus-jakarta": ["Plus Jakarta Sans"],
+          "manrope": ["Manrope"]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  body { font-family: 'Manrope', sans-serif; }
+  h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .toy-gradient { background: linear-gradient(135deg, #005e9f 0%, #579ae0 100%); }
+  .toy-shadow { box-shadow: 0 4px 24px rgba(0,94,159,0.10); }
+  .glass-effect, .glass-panel { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .chat-bubble-enter { animation: bubbleIn 0.25s ease; }
+  @keyframes bubbleIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  #chatbot-window { transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  #chatbot-window.hidden { transform: scale(0.8) translateY(20px); opacity: 0; pointer-events: none; }
+  .nav-link.active-page { color: #005e9f; border-bottom: 2px solid #005e9f; }
+  #toast { transition: all 0.3s ease; }
+  #mobile-menu { transition: max-height 0.3s ease; }
+</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased min-h-screen">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     UNIFIED TOP NAVIGATION BAR
+═══════════════════════════════════════════════════════════════ -->
+<header id="main-nav" class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl sticky top-0 z-50 shadow-sm">
+  <nav class="flex justify-between items-center w-full px-4 md:px-6 py-4 max-w-screen-2xl mx-auto">
+    <!-- Logo -->
+    <button onclick="navigate('home')" class="flex items-center gap-2 group">
+      <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center text-on-primary shadow-md group-hover:scale-105 transition-transform">
+        <span class="material-symbols-outlined text-lg">toys</span>
+      </div>
+      <span class="text-xl font-extrabold tracking-tight text-blue-800 dark:text-blue-200 font-headline">Ludo Market</span>
+    </button>
+
+    <!-- Desktop Nav Links -->
+    <div class="hidden md:flex items-center space-x-6 font-medium text-sm">
+      <button onclick="navigate('home')" class="nav-link text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors pb-1" data-page="home">Shop</button>
+      <button onclick="navigate('products')" class="nav-link text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors pb-1" data-page="products">Browse</button>
+      <button onclick="navigate('curated')" class="nav-link text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors pb-1" data-page="curated">By Age</button>
+      <button onclick="navigate('tracking')" class="nav-link text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors pb-1" data-page="tracking">Orders</button>
+      <button onclick="navigate('seller')" class="nav-link text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors pb-1" data-page="seller">Sell</button>
+    </div>
+
+    <!-- Right Icons -->
+    <div class="flex items-center gap-2 md:gap-3">
+      <!-- Dark Mode Toggle -->
+      <button onclick="toggleDark()" id="dark-btn" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-full transition-all" title="Toggle Dark Mode">
+        <span class="material-symbols-outlined" id="dark-icon">dark_mode</span>
+      </button>
+      <!-- Wishlist -->
+      <button onclick="navigate('cart')" class="p-2 text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-full transition-all" title="Wishlist">
+        <span class="material-symbols-outlined">favorite</span>
+      </button>
+      <!-- Cart -->
+      <button onclick="navigate('cart')" class="relative p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all" title="Cart">
+        <span class="material-symbols-outlined">shopping_cart</span>
+        <span id="cart-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-primary text-on-primary text-[10px] font-bold rounded-full flex items-center justify-center">3</span>
+      </button>
+      <!-- Account -->
+      <button onclick="navigate('login')" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all" title="Account">
+        <span class="material-symbols-outlined">account_circle</span>
+      </button>
+      <!-- Mobile Hamburger -->
+      <button onclick="toggleMobile()" class="md:hidden p-2 text-slate-500 hover:text-blue-600 rounded-full transition-all">
+        <span class="material-symbols-outlined" id="hamburger-icon">menu</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="md:hidden overflow-hidden max-h-0 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
+    <div class="px-4 py-4 space-y-1">
+      <button onclick="navigate('home');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 font-medium flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary">home</span> Home
+      </button>
+      <button onclick="navigate('products');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 font-medium flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary">storefront</span> Browse Products
+      </button>
+      <button onclick="navigate('curated');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 font-medium flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary">child_care</span> Shop by Age
+      </button>
+      <button onclick="navigate('cart');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 font-medium flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary">shopping_cart</span> Cart & Wishlist
+      </button>
+      <button onclick="navigate('tracking');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 font-medium flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary">local_shipping</span> Track Orders
+      </button>
+      <button onclick="navigate('seller');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 font-medium flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary">storefront</span> Seller Dashboard
+      </button>
+      <button onclick="navigate('login');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 font-medium flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary">person</span> Login / Sign Up
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     BREADCRUMB BAR
+═══════════════════════════════════════════════════════════════ -->
+<div id="breadcrumb-bar" class="bg-surface-container-low border-b border-outline-variant/20 px-4 md:px-6 py-2 max-w-screen-2xl mx-auto hidden">
+  <div class="flex items-center gap-2 text-sm text-on-surface-variant">
+    <button onclick="navigate('home')" class="hover:text-primary transition-colors">Home</button>
+    <span class="material-symbols-outlined text-base">chevron_right</span>
+    <span id="breadcrumb-current" class="text-primary font-medium"></span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PAGE CONTAINER
+═══════════════════════════════════════════════════════════════ -->
+<div id="app-root">
+
+<!-- ────────────────── PAGE: HOME ────────────────── -->
+<div id="page-home" class="page active">
+<main class="max-w-screen-2xl mx-auto px-4 md:px-6 space-y-20 pt-8">
+<!-- Hero Banner: New Arrivals -->
+<section class="relative overflow-hidden rounded-xl bg-surface-container-low min-h-[600px] flex items-center group">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover object-center opacity-90 group-hover:scale-105 transition-transform duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCx3hSS_lUF4pr9nD7yGzqB6xF4SMipJmFG1oZgI_yyUGwqCTA0-Lk6Omx7nSOn_NwlfukhSxDXYaPl6Kz_rNLi_K1at7gEb27WFNfCajYeze7uyR9lqfjE1qHpZ_f0oQS9JX_2Hc176sCwhDNsONxRMlF6mZMuUB9Nq4Zz25-E237yf7bf5XSlh54HLNpMWia28L78WArhUVycl3DT86DdugsGR3z23y-q3CeTBx3CORNyj1VAviFaDJv3x5ImrGAk-murEtsSYc4" alt="Toy Collection"/>
+<div class="absolute inset-0 bg-gradient-to-r from-surface/90 via-surface/40 to-transparent"></div>
+</div>
+<div class="relative z-10 w-full md:w-2/3 lg:w-1/2 p-8 md:p-16 space-y-6">
+<span class="inline-block px-4 py-1.5 rounded-full bg-tertiary-container text-on-tertiary-container text-sm font-bold tracking-wider uppercase">New Arrivals</span>
+<h1 class="text-5xl md:text-7xl font-headline font-extrabold text-on-surface leading-[1.1] tracking-tighter">Play<br/>Redefined.</h1>
+<p class="text-lg text-on-surface-variant max-w-md">Discover hand-curated toys that ignite imagination for every age and stage of childhood.</p>
+<div class="flex flex-wrap gap-4">
+<button onclick="navigate('products')" class="toy-gradient text-on-primary px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:scale-105 transition-transform duration-200 flex items-center gap-2">
+  Shop Now <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<button onclick="navigate('curated')" class="bg-surface-container-lowest text-primary border-2 border-primary px-8 py-4 rounded-full font-bold text-lg hover:bg-primary hover:text-on-primary transition-all duration-200">
+  Shop by Age
+</button>
+</div>
+</div>
+</section>
+
+<!-- Category Pills -->
+<section>
+<div class="flex items-center justify-between mb-8">
+<h2 class="text-3xl font-headline font-bold text-on-surface">Shop by Category</h2>
+<button onclick="navigate('products')" class="text-primary font-semibold hover:underline flex items-center gap-1">View All <span class="material-symbols-outlined text-lg">arrow_forward</span></button>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+  <button onclick="navigate('products')" class="bg-surface-container-low hover:bg-primary-container hover:text-on-primary-container rounded-xl p-4 text-center transition-all hover:scale-105 group">
+    <div class="text-4xl mb-2">🧩</div>
+    <span class="text-sm font-semibold text-on-surface-variant group-hover:text-on-primary-container">Puzzles</span>
+  </button>
+  <button onclick="navigate('products')" class="bg-surface-container-low hover:bg-primary-container hover:text-on-primary-container rounded-xl p-4 text-center transition-all hover:scale-105 group">
+    <div class="text-4xl mb-2">🪀</div>
+    <span class="text-sm font-semibold text-on-surface-variant group-hover:text-on-primary-container">STEM Toys</span>
+  </button>
+  <button onclick="navigate('products')" class="bg-surface-container-low hover:bg-primary-container hover:text-on-primary-container rounded-xl p-4 text-center transition-all hover:scale-105 group">
+    <div class="text-4xl mb-2">🧸</div>
+    <span class="text-sm font-semibold text-on-surface-variant group-hover:text-on-primary-container">Plush</span>
+  </button>
+  <button onclick="navigate('products')" class="bg-surface-container-low hover:bg-primary-container hover:text-on-primary-container rounded-xl p-4 text-center transition-all hover:scale-105 group">
+    <div class="text-4xl mb-2">🎨</div>
+    <span class="text-sm font-semibold text-on-surface-variant group-hover:text-on-primary-container">Art & Craft</span>
+  </button>
+  <button onclick="navigate('products')" class="bg-surface-container-low hover:bg-primary-container hover:text-on-primary-container rounded-xl p-4 text-center transition-all hover:scale-105 group">
+    <div class="text-4xl mb-2">🚗</div>
+    <span class="text-sm font-semibold text-on-surface-variant group-hover:text-on-primary-container">Vehicles</span>
+  </button>
+  <button onclick="navigate('curated')" class="bg-tertiary-container hover:scale-105 rounded-xl p-4 text-center transition-all group">
+    <div class="text-4xl mb-2">🌟</div>
+    <span class="text-sm font-semibold text-on-tertiary-container">By Age</span>
+  </button>
+</div>
+</section>
+
+<!-- Featured Products -->
+<section>
+<div class="flex items-center justify-between mb-8">
+<h2 class="text-3xl font-headline font-bold text-on-surface">Bestsellers</h2>
+<button onclick="navigate('products')" class="text-primary font-semibold hover:underline flex items-center gap-1">View All <span class="material-symbols-outlined text-lg">arrow_forward</span></button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+  <!-- Product Card 1 -->
+  <div class="bg-surface-container-lowest rounded-xl overflow-hidden group hover:shadow-xl transition-all hover:scale-102 cursor-pointer" onclick="navigate('product_detail')">
+    <div class="relative overflow-hidden h-56">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMDy8cpZRysN7gZ5h9vsFy8O6MmxXtVD_gaY3s6kJVUC_wbmr-llIMWcvtLEbdG9JEssVu7bkjxwx1PYrbYNYOUEG7sn_fU7t0sft9B8jg2RdvfZWzLP1Io0B3t7DWs1xsaaf4eBvpE-_kH6_9q4sGM9Uo-QH7cjdl0bGPRJYow5KiGy39Xw9rvDSH7mkxTSjZEnvx5ChIGqvqhCYDeqJSLz6iwnVXhWnLmUNH2FnlQSvG_tZSQKXjInUkupXFCQ8vGjO4aOOrrXo" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Wooden Block Set"/>
+      <div class="absolute top-3 left-3 bg-tertiary-container text-on-tertiary-container text-xs font-bold px-3 py-1 rounded-full">Bestseller</div>
+      <button onclick="event.stopPropagation(); showToast('Added to wishlist! ❤️')" class="absolute top-3 right-3 bg-white/80 backdrop-blur p-2 rounded-full hover:bg-red-50 hover:text-red-500 transition-all">
+        <span class="material-symbols-outlined text-xl">favorite_border</span>
+      </button>
+    </div>
+    <div class="p-4">
+      <p class="text-xs text-on-surface-variant mb-1">Wooden Wonder Co.</p>
+      <h3 class="font-bold text-on-surface mb-1">Architectural Block Set</h3>
+      <div class="flex items-center gap-1 mb-2">
+        <span class="text-yellow-500 text-sm">★★★★★</span>
+        <span class="text-xs text-on-surface-variant">(142)</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-lg font-extrabold text-primary">₹2,499</span>
+          <span class="text-sm text-on-surface-variant line-through ml-2">₹3,200</span>
+        </div>
+        <button onclick="event.stopPropagation(); addToCart()" class="bg-primary text-on-primary p-2 rounded-full hover:bg-primary-dim transition-colors">
+          <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Card 2 -->
+  <div class="bg-surface-container-lowest rounded-xl overflow-hidden group hover:shadow-xl transition-all hover:scale-102 cursor-pointer" onclick="navigate('product_detail')">
+    <div class="relative overflow-hidden h-56">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUkLf4II2NUk8w_Fk2JDISPp1yikFA_76DH18KlRQarinxtoRqqmKevXGI6SXq_nH1aoCVqVYCKjLkyp3_SyZQ4HqqQidCn2lywfpxwl-sR5tX30hyEfkdD-g4hdmnOofoDb9p4x6DjdM1vLm16tPxL_F88Wnh4KBCnWUGxrujC23DRvIaKbtJqgnLUMIxrKLX1a8Rn4Bj6vyTEbJnhxjopyigHeiqEPF4ZMK2rZUKDr2nR8wsm4GAtKtYx36pWDKGBJuVD82ulds" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Elephant Plush"/>
+      <button onclick="event.stopPropagation(); showToast('Added to wishlist! ❤️')" class="absolute top-3 right-3 bg-white/80 backdrop-blur p-2 rounded-full hover:bg-red-50 hover:text-red-500 transition-all">
+        <span class="material-symbols-outlined text-xl">favorite_border</span>
+      </button>
+    </div>
+    <div class="p-4">
+      <p class="text-xs text-on-surface-variant mb-1">Soft Dreams</p>
+      <h3 class="font-bold text-on-surface mb-1">Ellie the Elephant</h3>
+      <div class="flex items-center gap-1 mb-2">
+        <span class="text-yellow-500 text-sm">★★★★★</span>
+        <span class="text-xs text-on-surface-variant">(89)</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-lg font-extrabold text-primary">₹1,299</span>
+        </div>
+        <button onclick="event.stopPropagation(); addToCart()" class="bg-primary text-on-primary p-2 rounded-full hover:bg-primary-dim transition-colors">
+          <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Card 3 -->
+  <div class="bg-surface-container-lowest rounded-xl overflow-hidden group hover:shadow-xl transition-all hover:scale-102 cursor-pointer" onclick="navigate('product_detail')">
+    <div class="relative overflow-hidden h-56">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBoTv-cs5QvKDSIF1-iW-AYLoyUxnAbHMWXSnUPoK4qH7DONf40HhWiNUDf27VKC-I9Z7bSWPjWu2mai63E1h7YD0B2rnxwrcAtzmT4CM_VF7pz2tHKeEWjjyjFvs0r0IliiztnMnLyPZARoGRymkr7h-dMF6DBLleto_aucebEauo3MfBxeMlv9s4NdEpw4LY60l1b8242p7H7ROAJWouq9I6D1S5Cbd490gcIt9cRgSdzdlzF_ihvH6R9m1C2JvNY8PBxEAkpg3s" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Stacking Tower"/>
+      <div class="absolute top-3 left-3 bg-primary-container text-on-primary-container text-xs font-bold px-3 py-1 rounded-full">-22%</div>
+      <button onclick="event.stopPropagation(); showToast('Added to wishlist! ❤️')" class="absolute top-3 right-3 bg-white/80 backdrop-blur p-2 rounded-full hover:bg-red-50 hover:text-red-500 transition-all">
+        <span class="material-symbols-outlined text-xl">favorite_border</span>
+      </button>
+    </div>
+    <div class="p-4">
+      <p class="text-xs text-on-surface-variant mb-1">Rainbow Play</p>
+      <h3 class="font-bold text-on-surface mb-1">Rainbow Stacking Tower</h3>
+      <div class="flex items-center gap-1 mb-2">
+        <span class="text-yellow-500 text-sm">★★★★☆</span>
+        <span class="text-xs text-on-surface-variant">(214)</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-lg font-extrabold text-primary">₹999</span>
+          <span class="text-sm text-on-surface-variant line-through ml-2">₹1,299</span>
+        </div>
+        <button onclick="event.stopPropagation(); addToCart()" class="bg-primary text-on-primary p-2 rounded-full hover:bg-primary-dim transition-colors">
+          <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Card 4 -->
+  <div class="bg-surface-container-lowest rounded-xl overflow-hidden group hover:shadow-xl transition-all hover:scale-102 cursor-pointer" onclick="navigate('product_detail')">
+    <div class="relative overflow-hidden h-56 bg-surface-container-low flex items-center justify-center">
+      <span class="material-symbols-outlined text-8xl text-primary opacity-20">toys</span>
+      <div class="absolute inset-0 flex items-center justify-center">
+        <span class="text-6xl">🤖</span>
+      </div>
+      <button onclick="event.stopPropagation(); showToast('Added to wishlist! ❤️')" class="absolute top-3 right-3 bg-white/80 backdrop-blur p-2 rounded-full hover:bg-red-50 hover:text-red-500 transition-all">
+        <span class="material-symbols-outlined text-xl">favorite_border</span>
+      </button>
+    </div>
+    <div class="p-4">
+      <p class="text-xs text-on-surface-variant mb-1">TechKids</p>
+      <h3 class="font-bold text-on-surface mb-1">Robo Builder Kit</h3>
+      <div class="flex items-center gap-1 mb-2">
+        <span class="text-yellow-500 text-sm">★★★★★</span>
+        <span class="text-xs text-on-surface-variant">(67)</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-lg font-extrabold text-primary">₹3,499</span>
+        </div>
+        <button onclick="event.stopPropagation(); addToCart()" class="bg-primary text-on-primary p-2 rounded-full hover:bg-primary-dim transition-colors">
+          <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- AI Recommendation Banner -->
+<section class="bg-gradient-to-r from-primary to-blue-400 rounded-xl p-8 md:p-12 text-on-primary flex flex-col md:flex-row items-center gap-8">
+<div class="flex-1">
+  <div class="flex items-center gap-2 mb-3">
+    <span class="material-symbols-outlined text-2xl">auto_awesome</span>
+    <span class="text-sm font-bold uppercase tracking-wider opacity-80">AI Recommendations</span>
+  </div>
+  <h2 class="text-3xl md:text-4xl font-headline font-extrabold mb-3">Personalized for Your Child</h2>
+  <p class="opacity-80 mb-6 max-w-md">Our AI curates the perfect toys based on your child's age, interests, and developmental stage.</p>
+  <button onclick="navigate('products')" class="bg-white text-primary font-bold px-8 py-3 rounded-full hover:bg-surface-container-low transition-colors flex items-center gap-2">
+    Get Recommendations <span class="material-symbols-outlined">arrow_forward</span>
+  </button>
+</div>
+<div class="text-8xl opacity-30 select-none hidden md:block">🎯</div>
+</section>
+
+<!-- Trust Badges -->
+<section class="grid grid-cols-2 md:grid-cols-4 gap-6 pb-12">
+  <div class="text-center p-6 bg-surface-container-low rounded-xl">
+    <span class="material-symbols-outlined text-4xl text-primary mb-3 block">verified_user</span>
+    <h3 class="font-bold mb-1">100% Safe</h3>
+    <p class="text-sm text-on-surface-variant">All toys certified safe for kids</p>
+  </div>
+  <div class="text-center p-6 bg-surface-container-low rounded-xl">
+    <span class="material-symbols-outlined text-4xl text-secondary mb-3 block">local_shipping</span>
+    <h3 class="font-bold mb-1">Free Shipping</h3>
+    <p class="text-sm text-on-surface-variant">On orders above ₹999</p>
+  </div>
+  <div class="text-center p-6 bg-surface-container-low rounded-xl">
+    <span class="material-symbols-outlined text-4xl text-tertiary mb-3 block">history</span>
+    <h3 class="font-bold mb-1">30-Day Returns</h3>
+    <p class="text-sm text-on-surface-variant">No questions asked</p>
+  </div>
+  <div class="text-center p-6 bg-surface-container-low rounded-xl">
+    <span class="material-symbols-outlined text-4xl text-primary mb-3 block">support_agent</span>
+    <h3 class="font-bold mb-1">24/7 Support</h3>
+    <p class="text-sm text-on-surface-variant">AI-powered help anytime</p>
+  </div>
+</section>
+</main>
+</div>
+
+<!-- ────────────────── PAGE: LOGIN/SIGNUP ────────────────── -->
+<div id="page-login" class="page">
+<main class="min-h-screen flex items-center justify-center p-4 md:p-8 bg-background">
+<div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 bg-surface-container-lowest rounded-xl overflow-hidden shadow-2xl min-h-[700px]">
+<!-- Illustration Side -->
+<section class="hidden lg:flex flex-col justify-between p-12 bg-surface-container-low relative overflow-hidden">
+<div class="absolute -top-20 -right-20 w-64 h-64 bg-tertiary-container rounded-full opacity-20 blur-3xl"></div>
+<div class="absolute -bottom-20 -left-20 w-80 h-80 bg-primary-container rounded-full opacity-20 blur-3xl"></div>
+<div class="relative z-10">
+  <div class="flex items-center gap-2 mb-8">
+    <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-on-primary">
+      <span class="material-symbols-outlined">smart_toy</span>
+    </div>
+    <span class="text-2xl font-black tracking-tighter text-primary font-headline">Ludo Market</span>
+  </div>
+  <h1 class="text-5xl font-extrabold font-headline leading-tight tracking-tight text-on-surface mb-6">
+    Step into the <br/><span class="text-primary">Curated Toybox.</span>
+  </h1>
+  <p class="text-on-surface-variant text-lg max-w-md leading-relaxed">A premium marketplace where discovery meets play. Secure, hand-picked, and designed for modern families.</p>
+</div>
+<div class="relative z-10 mt-auto">
+  <div class="bg-white/40 backdrop-blur-md p-6 rounded-lg border border-white/20 shadow-sm">
+    <p class="text-on-surface font-semibold mb-1">"The best toy marketplace in India!"</p>
+    <p class="text-sm text-on-surface-variant">⭐⭐⭐⭐⭐ — 10,000+ happy families</p>
+  </div>
+</div>
+</section>
+
+<!-- Auth Form Side -->
+<section class="flex flex-col justify-center p-8 md:p-12">
+  <!-- Tab Switcher -->
+  <div class="flex bg-surface-container-low rounded-full p-1 mb-8">
+    <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-3 rounded-full bg-primary text-on-primary font-bold text-sm transition-all">Login</button>
+    <button id="tab-signup" onclick="switchAuthTab('signup')" class="flex-1 py-3 rounded-full text-on-surface-variant font-medium text-sm transition-all">Sign Up</button>
+  </div>
+
+  <!-- Login Form -->
+  <div id="auth-login-form">
+    <h2 class="text-2xl font-extrabold text-on-surface font-headline mb-6">Welcome back!</h2>
+    <div class="space-y-4 mb-6">
+      <div>
+        <label class="text-sm font-semibold text-on-surface-variant mb-2 block">Email Address</label>
+        <input type="email" placeholder="your@email.com" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none transition-all"/>
+      </div>
+      <div>
+        <label class="text-sm font-semibold text-on-surface-variant mb-2 block">Password</label>
+        <input type="password" placeholder="••••••••" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none transition-all"/>
+      </div>
+    </div>
+    <button onclick="handleLogin()" class="w-full toy-gradient text-on-primary py-4 rounded-full font-bold text-lg shadow-lg hover:scale-102 transition-transform mb-4">
+      Login to Ludo Market
+    </button>
+    <div class="relative flex items-center gap-4 my-4">
+      <div class="flex-1 h-px bg-outline-variant/30"></div>
+      <span class="text-xs text-on-surface-variant font-medium">OR</span>
+      <div class="flex-1 h-px bg-outline-variant/30"></div>
+    </div>
+    <button onclick="handleLogin()" class="w-full flex items-center justify-center gap-3 border border-outline-variant/40 py-4 rounded-full hover:bg-surface-container-low transition-colors font-medium">
+      <span class="text-xl">🔍</span> Continue with Google
+    </button>
+    <p class="text-center text-sm text-on-surface-variant mt-6">Don't have an account? <button onclick="switchAuthTab('signup')" class="text-primary font-bold hover:underline">Sign Up</button></p>
+  </div>
+
+  <!-- Sign Up Form -->
+  <div id="auth-signup-form" class="hidden">
+    <h2 class="text-2xl font-extrabold text-on-surface font-headline mb-6">Create your account</h2>
+    <div class="space-y-4 mb-6">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-sm font-semibold text-on-surface-variant mb-2 block">First Name</label>
+          <input type="text" placeholder="Rahul" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/>
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-on-surface-variant mb-2 block">Last Name</label>
+          <input type="text" placeholder="Sharma" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/>
+        </div>
+      </div>
+      <div>
+        <label class="text-sm font-semibold text-on-surface-variant mb-2 block">Email Address</label>
+        <input type="email" placeholder="your@email.com" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/>
+      </div>
+      <div>
+        <label class="text-sm font-semibold text-on-surface-variant mb-2 block">Password</label>
+        <input type="password" placeholder="Create a strong password" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/>
+      </div>
+    </div>
+    <button onclick="handleLogin()" class="w-full toy-gradient text-on-primary py-4 rounded-full font-bold text-lg shadow-lg hover:scale-102 transition-transform mb-4">
+      Create Account
+    </button>
+    <button onclick="handleLogin()" class="w-full flex items-center justify-center gap-3 border border-outline-variant/40 py-4 rounded-full hover:bg-surface-container-low transition-colors font-medium">
+      <span class="text-xl">🔍</span> Sign Up with Google
+    </button>
+    <p class="text-center text-sm text-on-surface-variant mt-6">Already have an account? <button onclick="switchAuthTab('login')" class="text-primary font-bold hover:underline">Login</button></p>
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<!-- ────────────────── PAGE: PRODUCT LISTING ────────────────── -->
+<div id="page-products" class="page">
+<main class="max-w-screen-2xl mx-auto px-4 md:px-6 py-8 flex flex-col md:flex-row gap-10">
+<!-- Sidebar Filters -->
+<aside class="w-full md:w-72 flex-shrink-0 space-y-6">
+<div class="bg-surface-container-low rounded-xl p-6 space-y-6">
+  <h3 class="font-headline font-bold text-lg text-primary">Filters</h3>
+  
+  <!-- Age Range -->
+  <div>
+    <h4 class="font-semibold text-on-surface mb-3">Age Range</h4>
+    <div class="space-y-2">
+      <label class="flex items-center gap-3 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded text-primary"/><span class="text-sm text-on-surface-variant group-hover:text-primary">0-12 Months</span></label>
+      <label class="flex items-center gap-3 cursor-pointer group"><input type="checkbox" checked class="w-4 h-4 rounded text-primary"/><span class="text-sm text-on-surface-variant group-hover:text-primary">1-3 Years</span></label>
+      <label class="flex items-center gap-3 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded text-primary"/><span class="text-sm text-on-surface-variant group-hover:text-primary">3-5 Years</span></label>
+      <label class="flex items-center gap-3 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded text-primary"/><span class="text-sm text-on-surface-variant group-hover:text-primary">6-10 Years</span></label>
+      <label class="flex items-center gap-3 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded text-primary"/><span class="text-sm text-on-surface-variant group-hover:text-primary">10+ Years</span></label>
+    </div>
+  </div>
+
+  <!-- Category -->
+  <div>
+    <h4 class="font-semibold text-on-surface mb-3">Category</h4>
+    <div class="space-y-2">
+      <label class="flex items-center gap-3 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded text-primary"/><span class="text-sm text-on-surface-variant group-hover:text-primary">Educational</span></label>
+      <label class="flex items-center gap-3 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded text-primary"/><span class="text-sm text-on-surface-variant group-hover:text-primary">STEM & Science</span></label>
+      <label class="flex items-center gap-3 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded text-primary"/><span class="text-sm text-on-surface-variant group-hover:text-primary">Wooden Toys</span></label>
+      <label class="flex items-center gap-3 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded text-primary"/><span class="text-sm text-on-surface-variant group-hover:text-primary">Outdoor Play</span></label>
+      <label class="flex items-center gap-3 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded text-primary"/><span class="text-sm text-on-surface-variant group-hover:text-primary">Arts & Crafts</span></label>
+    </div>
+  </div>
+
+  <!-- Price Range -->
+  <div>
+    <h4 class="font-semibold text-on-surface mb-3">Price Range</h4>
+    <input type="range" min="0" max="10000" value="5000" class="w-full accent-primary"/>
+    <div class="flex justify-between text-xs text-on-surface-variant mt-1">
+      <span>₹0</span><span>₹10,000</span>
+    </div>
+  </div>
+
+  <!-- Rating -->
+  <div>
+    <h4 class="font-semibold text-on-surface mb-3">Min. Rating</h4>
+    <div class="space-y-2">
+      <label class="flex items-center gap-3 cursor-pointer"><input type="radio" name="rating" class="text-primary"/><span class="text-sm text-yellow-500">★★★★★ (5)</span></label>
+      <label class="flex items-center gap-3 cursor-pointer"><input type="radio" name="rating" class="text-primary" checked/><span class="text-sm text-yellow-500">★★★★☆ (4+)</span></label>
+      <label class="flex items-center gap-3 cursor-pointer"><input type="radio" name="rating" class="text-primary"/><span class="text-sm text-yellow-500">★★★☆☆ (3+)</span></label>
+    </div>
+  </div>
+
+  <button onclick="showToast('Filters applied!')" class="w-full bg-primary text-on-primary py-3 rounded-full font-bold hover:bg-primary-dim transition-colors">Apply Filters</button>
+</div>
+</aside>
+
+<!-- Product Grid -->
+<div class="flex-1">
+  <!-- Sort Bar -->
+  <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+    <p class="text-on-surface-variant text-sm"><strong class="text-on-surface">248 products</strong> found</p>
+    <div class="flex items-center gap-3">
+      <select class="bg-surface-container-low border border-outline-variant/30 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
+        <option>Best Match</option>
+        <option>Price: Low to High</option>
+        <option>Price: High to Low</option>
+        <option>Newest First</option>
+        <option>Most Popular</option>
+      </select>
+      <div class="flex gap-2">
+        <button class="p-2 bg-primary text-on-primary rounded-lg"><span class="material-symbols-outlined text-lg">grid_view</span></button>
+        <button class="p-2 bg-surface-container-low rounded-lg text-on-surface-variant hover:bg-primary hover:text-on-primary transition-colors"><span class="material-symbols-outlined text-lg">view_list</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!-- 6 Product Cards -->
+    <script>
+      const productData = [
+        {name:"Architectural Block Set", brand:"Wooden Wonder", price:"₹2,499", oldPrice:"₹3,200", badge:"Bestseller", rating:5, reviews:142, emoji:"🧱"},
+        {name:"Ellie the Elephant", brand:"Soft Dreams", price:"₹1,299", oldPrice:null, badge:null, rating:5, reviews:89, emoji:"🐘"},
+        {name:"Rainbow Stacking Tower", brand:"Rainbow Play", price:"₹999", oldPrice:"₹1,299", badge:"-22%", rating:4, reviews:214, emoji:"🌈"},
+        {name:"Robo Builder Kit", brand:"TechKids", price:"₹3,499", oldPrice:null, badge:"New", rating:5, reviews:67, emoji:"🤖"},
+        {name:"Montessori Math Set", brand:"EduPlay", price:"₹1,799", oldPrice:"₹2,200", badge:"Top Pick", rating:5, reviews:312, emoji:"🔢"},
+        {name:"Sensory Play Kit", brand:"SensaKids", price:"₹2,199", oldPrice:null, badge:null, rating:4, reviews:55, emoji:"🎨"},
+        {name:"Wooden Train Set", brand:"TrackMaster", price:"₹4,999", oldPrice:"₹5,999", badge:"Deal", rating:5, reviews:188, emoji:"🚂"},
+        {name:"Magnetic Tiles (60pc)", brand:"MagBuild", price:"₹2,899", oldPrice:null, badge:"Trending", rating:5, reviews:423, emoji:"🧲"},
+        {name:"Outdoor Sprinkler Mat", brand:"AquaKids", price:"₹1,499", oldPrice:"₹1,899", badge:null, rating:4, reviews:76, emoji:"💧"},
+      ];
+      document.addEventListener('DOMContentLoaded', function() {
+        const grid = document.querySelector('#page-products .grid.grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-3');
+        if (grid) {
+          grid.innerHTML = productData.map(p => `
+            <div class="bg-surface-container-lowest rounded-xl overflow-hidden group hover:shadow-xl transition-all hover:scale-102 cursor-pointer" onclick="navigate('product_detail')">
+              <div class="relative h-52 bg-surface-container-low flex items-center justify-center">
+                <span class="text-7xl">${p.emoji}</span>
+                ${p.badge ? `<div class="absolute top-3 left-3 bg-primary-container text-on-primary-container text-xs font-bold px-3 py-1 rounded-full">${p.badge}</div>` : ''}
+                <button onclick="event.stopPropagation(); showToast('Added to wishlist! ❤️')" class="absolute top-3 right-3 bg-white/80 backdrop-blur p-2 rounded-full hover:text-red-500 transition-all">
+                  <span class="material-symbols-outlined text-lg">favorite_border</span>
+                </button>
+              </div>
+              <div class="p-4">
+                <p class="text-xs text-on-surface-variant mb-1">${p.brand}</p>
+                <h3 class="font-bold text-on-surface mb-1">${p.name}</h3>
+                <div class="flex items-center gap-1 mb-2">
+                  <span class="text-yellow-500 text-sm">${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)}</span>
+                  <span class="text-xs text-on-surface-variant">(${p.reviews})</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-lg font-extrabold text-primary">${p.price}</span>
+                    ${p.oldPrice ? `<span class="text-sm text-on-surface-variant line-through ml-2">${p.oldPrice}</span>` : ''}
+                  </div>
+                  <button onclick="event.stopPropagation(); addToCart()" class="bg-primary text-on-primary p-2 rounded-full hover:bg-primary-dim transition-colors">
+                    <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      });
+    </script>
+  </div>
+
+  <!-- Pagination -->
+  <div class="flex items-center justify-center gap-2 mt-10">
+    <button class="p-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary hover:text-on-primary transition-colors"><span class="material-symbols-outlined">chevron_left</span></button>
+    <button class="w-10 h-10 rounded-full bg-primary text-on-primary font-bold">1</button>
+    <button class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary hover:text-on-primary transition-colors font-medium">2</button>
+    <button class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary hover:text-on-primary transition-colors font-medium">3</button>
+    <span class="px-2 text-on-surface-variant">...</span>
+    <button class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary hover:text-on-primary transition-colors font-medium">12</button>
+    <button class="p-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary hover:text-on-primary transition-colors"><span class="material-symbols-outlined">chevron_right</span></button>
+  </div>
+</div>
+</main>
+</div>
+
+<!-- ────────────────── PAGE: PRODUCT DETAIL ────────────────── -->
+<div id="page-product_detail" class="page">
+<main class="max-w-screen-2xl mx-auto px-4 md:px-6 py-12">
+<!-- Breadcrumb -->
+<nav class="flex items-center gap-2 text-sm text-on-surface-variant mb-8">
+  <button onclick="navigate('home')" class="hover:text-primary">Home</button>
+  <span class="material-symbols-outlined text-base">chevron_right</span>
+  <button onclick="navigate('products')" class="hover:text-primary">Wooden Toys</button>
+  <span class="material-symbols-outlined text-base">chevron_right</span>
+  <span class="text-primary font-medium">Architectural Block Set</span>
+</nav>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-16">
+<!-- Gallery -->
+<div class="lg:col-span-7 grid grid-cols-4 gap-4">
+  <div class="col-span-4 overflow-hidden rounded-xl bg-surface-container-low group relative">
+    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMDy8cpZRysN7gZ5h9vsFy8O6MmxXtVD_gaY3s6kJVUC_wbmr-llIMWcvtLEbdG9JEssVu7bkjxwx1PYrbYNYOUEG7sn_fU7t0sft9B8jg2RdvfZWzLP1Io0B3t7DWs1xsaaf4eBvpE-_kH6_9q4sGM9Uo-QH7cjdl0bGPRJYow5KiGy39Xw9rvDSH7mkxTSjZEnvx5ChIGqvqhCYDeqJSLz6iwnVXhWnLmUNH2FnlQSvG_tZSQKXjInUkupXFCQ8vGjO4aOOrrXo" alt="Product" class="w-full h-[450px] object-cover group-hover:scale-105 transition-transform duration-700"/>
+    <div class="absolute top-6 left-6 glass-panel bg-white/40 px-4 py-2 rounded-full text-sm font-bold">Bestseller</div>
+  </div>
+  <div class="col-span-4 grid grid-cols-4 gap-3">
+    <div class="rounded-xl bg-surface-container-low overflow-hidden cursor-pointer hover:ring-4 ring-primary transition-all h-24 flex items-center justify-center text-4xl">🧱</div>
+    <div class="rounded-xl bg-surface-container-low overflow-hidden cursor-pointer hover:ring-4 ring-primary transition-all h-24 flex items-center justify-center text-4xl">🏗️</div>
+    <div class="rounded-xl bg-surface-container-low overflow-hidden cursor-pointer hover:ring-4 ring-primary transition-all h-24 flex items-center justify-center text-4xl">📐</div>
+    <div class="rounded-xl bg-surface-container-low overflow-hidden cursor-pointer hover:ring-4 ring-primary transition-all h-24 flex items-center justify-center text-4xl">🎁</div>
+  </div>
+</div>
+
+<!-- Product Info -->
+<div class="lg:col-span-5 space-y-6">
+  <div>
+    <span class="text-xs font-bold uppercase tracking-widest text-secondary">Wooden Wonder Co.</span>
+    <h1 class="text-4xl font-extrabold font-headline text-on-surface mt-2 leading-tight">Architectural Block Set — Premium Edition</h1>
+  </div>
+  
+  <div class="flex items-center gap-4">
+    <div class="flex items-center gap-1">
+      <span class="text-yellow-500">★★★★★</span>
+      <span class="font-bold text-on-surface">4.9</span>
+    </div>
+    <span class="text-on-surface-variant text-sm">142 reviews</span>
+    <span class="text-green-600 font-semibold text-sm flex items-center gap-1"><span class="material-symbols-outlined text-base">check_circle</span> In Stock</span>
+  </div>
+
+  <div class="flex items-end gap-4">
+    <span class="text-5xl font-extrabold text-primary">₹2,499</span>
+    <span class="text-xl text-on-surface-variant line-through mb-1">₹3,200</span>
+    <span class="bg-error-container text-on-error-container text-sm font-bold px-3 py-1 rounded-full mb-1">22% OFF</span>
+  </div>
+
+  <!-- Age & Material -->
+  <div class="grid grid-cols-3 gap-4 py-4 border-y border-outline-variant/20">
+    <div class="text-center">
+      <p class="text-xs text-on-surface-variant mb-1">Age Group</p>
+      <p class="font-bold text-on-surface">3-10 Years</p>
+    </div>
+    <div class="text-center">
+      <p class="text-xs text-on-surface-variant mb-1">Material</p>
+      <p class="font-bold text-on-surface">Maple Wood</p>
+    </div>
+    <div class="text-center">
+      <p class="text-xs text-on-surface-variant mb-1">Pieces</p>
+      <p class="font-bold text-on-surface">120 pcs</p>
+    </div>
+  </div>
+
+  <!-- Quantity -->
+  <div>
+    <p class="font-semibold text-on-surface mb-3">Quantity</p>
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-3 bg-surface-container-low rounded-full p-1">
+        <button onclick="changeQty(-1)" class="w-10 h-10 rounded-full bg-surface-container-high hover:bg-primary hover:text-on-primary transition-colors flex items-center justify-center font-bold">−</button>
+        <span id="qty-display" class="w-8 text-center font-bold text-on-surface">1</span>
+        <button onclick="changeQty(1)" class="w-10 h-10 rounded-full bg-surface-container-high hover:bg-primary hover:text-on-primary transition-colors flex items-center justify-center font-bold">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA Buttons -->
+  <div class="flex flex-col sm:flex-row gap-4">
+    <button onclick="addToCart(); navigate('cart')" class="flex-1 toy-gradient text-on-primary py-4 rounded-full font-bold text-lg shadow-lg hover:scale-102 transition-transform flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined">shopping_cart</span> Add to Cart
+    </button>
+    <button onclick="navigate('checkout')" class="flex-1 border-2 border-primary text-primary py-4 rounded-full font-bold hover:bg-primary hover:text-on-primary transition-all flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined">bolt</span> Buy Now
+    </button>
+  </div>
+  <button onclick="showToast('Added to wishlist! ❤️')" class="w-full flex items-center justify-center gap-2 py-3 rounded-full border border-outline-variant/30 text-on-surface-variant hover:border-red-300 hover:text-red-500 transition-all font-medium">
+    <span class="material-symbols-outlined">favorite_border</span> Add to Wishlist
+  </button>
+
+  <!-- Delivery Info -->
+  <div class="bg-surface-container-low rounded-xl p-4 space-y-3">
+    <div class="flex items-center gap-3 text-sm"><span class="material-symbols-outlined text-primary">local_shipping</span> <span>Free delivery on orders above ₹999</span></div>
+    <div class="flex items-center gap-3 text-sm"><span class="material-symbols-outlined text-secondary">history</span> <span>30-day easy returns</span></div>
+    <div class="flex items-center gap-3 text-sm"><span class="material-symbols-outlined text-tertiary">verified_user</span> <span>BIS certified safe for children</span></div>
+  </div>
+</div>
+</div>
+
+<!-- Related Products -->
+<section>
+  <h2 class="text-2xl font-headline font-bold mb-6">You May Also Like</h2>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div onclick="showToast('Loading product...')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all text-center">
+      <div class="text-5xl mb-2">🧩</div>
+      <p class="text-xs text-on-surface-variant">EduPlay</p>
+      <p class="font-bold text-sm">Montessori Math Set</p>
+      <p class="text-primary font-bold mt-1">₹1,799</p>
+    </div>
+    <div onclick="showToast('Loading product...')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all text-center">
+      <div class="text-5xl mb-2">🚂</div>
+      <p class="text-xs text-on-surface-variant">TrackMaster</p>
+      <p class="font-bold text-sm">Wooden Train Set</p>
+      <p class="text-primary font-bold mt-1">₹4,999</p>
+    </div>
+    <div onclick="showToast('Loading product...')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all text-center">
+      <div class="text-5xl mb-2">🧲</div>
+      <p class="text-xs text-on-surface-variant">MagBuild</p>
+      <p class="font-bold text-sm">Magnetic Tiles 60pc</p>
+      <p class="text-primary font-bold mt-1">₹2,899</p>
+    </div>
+    <div onclick="showToast('Loading product...')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all text-center">
+      <div class="text-5xl mb-2">🤖</div>
+      <p class="text-xs text-on-surface-variant">TechKids</p>
+      <p class="font-bold text-sm">Robo Builder Kit</p>
+      <p class="text-primary font-bold mt-1">₹3,499</p>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<!-- ────────────────── PAGE: CURATED BY AGE ────────────────── -->
+<div id="page-curated" class="page">
+<main class="pt-8 pb-20">
+<header class="max-w-screen-2xl mx-auto px-4 md:px-8 py-12 text-center">
+  <h1 class="text-5xl md:text-7xl font-headline font-extrabold tracking-tight text-on-surface mb-4">Shop by Developmental Stage</h1>
+  <p class="text-xl text-on-surface-variant max-w-2xl mx-auto">Expertly curated toys designed to spark joy and support every milestone.</p>
+</header>
+
+<div class="max-w-screen-2xl mx-auto px-4 md:px-8 flex gap-8">
+<!-- Age Nav Sidebar -->
+<aside class="hidden lg:flex flex-col w-64 h-fit sticky top-24 p-6 bg-surface-container-low rounded-xl">
+  <h3 class="font-headline font-extrabold text-xl text-primary mb-1">Age Filter</h3>
+  <p class="text-xs text-on-surface-variant uppercase tracking-wider mb-6">Find the perfect gift</p>
+  <nav class="space-y-2">
+    <button onclick="filterAge('0-12m')" class="w-full flex items-center gap-3 p-3 bg-primary-container text-on-primary-container rounded-full font-semibold text-sm transition-all hover:bg-primary hover:text-on-primary">
+      <span class="material-symbols-outlined text-lg">child_care</span> 0-12 Months
+    </button>
+    <button onclick="filterAge('1-3')" class="w-full flex items-center gap-3 p-3 text-on-surface-variant hover:bg-surface-container-high rounded-full text-sm transition-all">
+      <span class="material-symbols-outlined text-lg">toddler</span> 1-3 Years
+    </button>
+    <button onclick="filterAge('3-6')" class="w-full flex items-center gap-3 p-3 text-on-surface-variant hover:bg-surface-container-high rounded-full text-sm transition-all">
+      <span class="material-symbols-outlined text-lg">directions_run</span> 3-6 Years
+    </button>
+    <button onclick="filterAge('6-10')" class="w-full flex items-center gap-3 p-3 text-on-surface-variant hover:bg-surface-container-high rounded-full text-sm transition-all">
+      <span class="material-symbols-outlined text-lg">school</span> 6-10 Years
+    </button>
+    <button onclick="filterAge('10+')" class="w-full flex items-center gap-3 p-3 text-on-surface-variant hover:bg-surface-container-high rounded-full text-sm transition-all">
+      <span class="material-symbols-outlined text-lg">psychology</span> 10+ Years
+    </button>
+  </nav>
+</aside>
+
+<!-- Age Sections -->
+<div class="flex-1 space-y-16">
+  <!-- 0-12 Months -->
+  <section id="age-0-12m">
+    <div class="flex items-center gap-4 mb-8">
+      <div class="w-16 h-16 bg-tertiary-container rounded-xl flex items-center justify-center text-3xl">👶</div>
+      <div>
+        <h2 class="text-3xl font-headline font-extrabold text-on-surface">0–12 Months</h2>
+        <p class="text-on-surface-variant">Sensory exploration & motor skill development</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🔔</div><p class="font-bold text-sm">Sensory Rattle</p><p class="text-primary text-sm font-bold mt-1">₹499</p></div>
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🧸</div><p class="font-bold text-sm">Soft Stuffed Bear</p><p class="text-primary text-sm font-bold mt-1">₹799</p></div>
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🌈</div><p class="font-bold text-sm">Mobile Spinner</p><p class="text-primary text-sm font-bold mt-1">₹1,299</p></div>
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🎵</div><p class="font-bold text-sm">Music Box</p><p class="text-primary text-sm font-bold mt-1">₹999</p></div>
+    </div>
+  </section>
+
+  <!-- 3-6 Years -->
+  <section id="age-3-6">
+    <div class="flex items-center gap-4 mb-8">
+      <div class="w-16 h-16 bg-secondary-container rounded-xl flex items-center justify-center text-3xl">🎨</div>
+      <div>
+        <h2 class="text-3xl font-headline font-extrabold text-on-surface">3–6 Years</h2>
+        <p class="text-on-surface-variant">Creativity, imagination & social skills</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🧩</div><p class="font-bold text-sm">Shape Puzzles</p><p class="text-primary text-sm font-bold mt-1">₹899</p></div>
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🎭</div><p class="font-bold text-sm">Dress-Up Kit</p><p class="text-primary text-sm font-bold mt-1">₹1,499</p></div>
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🏗️</div><p class="font-bold text-sm">Block Set 80pc</p><p class="text-primary text-sm font-bold mt-1">₹2,499</p></div>
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🎨</div><p class="font-bold text-sm">Finger Paint Kit</p><p class="text-primary text-sm font-bold mt-1">₹599</p></div>
+    </div>
+  </section>
+
+  <!-- 6-10 Years -->
+  <section id="age-6-10">
+    <div class="flex items-center gap-4 mb-8">
+      <div class="w-16 h-16 bg-primary-container rounded-xl flex items-center justify-center text-3xl">🔬</div>
+      <div>
+        <h2 class="text-3xl font-headline font-extrabold text-on-surface">6–10 Years</h2>
+        <p class="text-on-surface-variant">STEM, strategy & complex building</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🤖</div><p class="font-bold text-sm">Robo Builder Kit</p><p class="text-primary text-sm font-bold mt-1">₹3,499</p></div>
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🔭</div><p class="font-bold text-sm">Junior Telescope</p><p class="text-primary text-sm font-bold mt-1">₹4,999</p></div>
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">🧪</div><p class="font-bold text-sm">Science Lab Kit</p><p class="text-primary text-sm font-bold mt-1">₹2,799</p></div>
+      <div onclick="navigate('product_detail')" class="bg-surface-container-lowest rounded-xl p-4 cursor-pointer hover:shadow-md transition-all"><div class="text-5xl mb-2 text-center">♟️</div><p class="font-bold text-sm">Strategy Board Game</p><p class="text-primary text-sm font-bold mt-1">₹1,999</p></div>
+    </div>
+  </section>
+</div>
+</div>
+</main>
+</div>
+
+<!-- ────────────────── PAGE: CART & WISHLIST ────────────────── -->
+<div id="page-cart" class="page">
+<main class="max-w-screen-2xl mx-auto px-4 md:px-6 py-12">
+<header class="mb-10">
+  <h1 class="text-4xl md:text-5xl font-extrabold text-on-surface tracking-tight mb-2">Your Toybox</h1>
+  <p class="text-on-surface-variant text-lg">Review your curated collection before checkout.</p>
+</header>
+
+<!-- Cart & Wishlist Tabs -->
+<div class="flex gap-1 bg-surface-container-low rounded-full p-1 w-fit mb-8">
+  <button id="cart-tab" onclick="switchCartTab('cart')" class="px-6 py-2 rounded-full bg-primary text-on-primary font-bold text-sm transition-all">Smart Cart (3)</button>
+  <button id="wishlist-tab" onclick="switchCartTab('wishlist')" class="px-6 py-2 rounded-full text-on-surface-variant font-medium text-sm transition-all hover:bg-surface-container-high">Wishlist (5)</button>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+<!-- Cart Items -->
+<section class="lg:col-span-7 space-y-4" id="cart-items-section">
+  <!-- Cart Item -->
+  <div class="flex flex-col md:flex-row gap-6 p-6 bg-surface-container-lowest rounded-xl hover:shadow-md transition-all">
+    <div class="w-full md:w-28 h-28 rounded-xl bg-surface-container-low flex items-center justify-center text-5xl flex-shrink-0">🧱</div>
+    <div class="flex-1">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <p class="text-xs text-on-surface-variant">Wooden Wonder Co.</p>
+          <h3 class="font-bold text-on-surface">Architectural Block Set</h3>
+        </div>
+        <button onclick="showToast('Item removed from cart')" class="text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p class="text-sm text-on-surface-variant mb-4">Maple Wood · Premium Edition</p>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 bg-surface-container-low rounded-full p-1">
+          <button class="w-7 h-7 rounded-full bg-surface-container-high hover:bg-primary hover:text-on-primary transition-colors flex items-center justify-center text-sm font-bold">−</button>
+          <span class="w-6 text-center text-sm font-bold">1</span>
+          <button class="w-7 h-7 rounded-full bg-surface-container-high hover:bg-primary hover:text-on-primary transition-colors flex items-center justify-center text-sm font-bold">+</button>
+        </div>
+        <span class="text-lg font-extrabold text-primary">₹2,499</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col md:flex-row gap-6 p-6 bg-surface-container-lowest rounded-xl hover:shadow-md transition-all">
+    <div class="w-full md:w-28 h-28 rounded-xl bg-surface-container-low flex items-center justify-center text-5xl flex-shrink-0">🐘</div>
+    <div class="flex-1">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <p class="text-xs text-on-surface-variant">Soft Dreams</p>
+          <h3 class="font-bold text-on-surface">Ellie the Elephant</h3>
+        </div>
+        <button onclick="showToast('Item removed from cart')" class="text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p class="text-sm text-on-surface-variant mb-4">Organic Cotton · 30cm</p>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 bg-surface-container-low rounded-full p-1">
+          <button class="w-7 h-7 rounded-full bg-surface-container-high hover:bg-primary hover:text-on-primary transition-colors flex items-center justify-center text-sm font-bold">−</button>
+          <span class="w-6 text-center text-sm font-bold">2</span>
+          <button class="w-7 h-7 rounded-full bg-surface-container-high hover:bg-primary hover:text-on-primary transition-colors flex items-center justify-center text-sm font-bold">+</button>
+        </div>
+        <span class="text-lg font-extrabold text-primary">₹2,598</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col md:flex-row gap-6 p-6 bg-surface-container-lowest rounded-xl hover:shadow-md transition-all">
+    <div class="w-full md:w-28 h-28 rounded-xl bg-surface-container-low flex items-center justify-center text-5xl flex-shrink-0">🌈</div>
+    <div class="flex-1">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <p class="text-xs text-on-surface-variant">Rainbow Play</p>
+          <h3 class="font-bold text-on-surface">Rainbow Stacking Tower</h3>
+        </div>
+        <button onclick="showToast('Item removed from cart')" class="text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p class="text-sm text-on-surface-variant mb-4">Sustainable Maple Wood</p>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 bg-surface-container-low rounded-full p-1">
+          <button class="w-7 h-7 rounded-full bg-surface-container-high hover:bg-primary hover:text-on-primary transition-colors flex items-center justify-center text-sm font-bold">−</button>
+          <span class="w-6 text-center text-sm font-bold">1</span>
+          <button class="w-7 h-7 rounded-full bg-surface-container-high hover:bg-primary hover:text-on-primary transition-colors flex items-center justify-center text-sm font-bold">+</button>
+        </div>
+        <span class="text-lg font-extrabold text-primary">₹999</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Order Summary Sidebar -->
+<aside class="lg:col-span-5 sticky top-24">
+  <div class="bg-surface-container-high/50 rounded-xl p-8 border border-outline-variant/10">
+    <h3 class="text-xl font-bold mb-6">Order Summary</h3>
+    
+    <!-- Promo -->
+    <div class="flex gap-2 mb-6">
+      <input type="text" placeholder="Promo Code (try LUDO20)" class="flex-1 bg-surface-container-low border border-outline-variant/30 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+      <button onclick="showToast('Promo LUDO20 applied! -₹500 💰')" class="bg-primary text-on-primary px-4 py-2 rounded-full text-sm font-bold hover:bg-primary-dim transition-colors">Apply</button>
+    </div>
+
+    <div class="space-y-3 mb-6">
+      <div class="flex justify-between text-on-surface-variant"><span>Subtotal (3 items)</span><span class="font-medium">₹6,096</span></div>
+      <div class="flex justify-between text-on-surface-variant"><span>Shipping</span><span class="font-medium text-green-600">Free</span></div>
+      <div class="flex justify-between text-on-surface-variant"><span>GST (18%)</span><span class="font-medium">₹1,097</span></div>
+      <div class="flex justify-between text-tertiary font-bold pt-3 border-t border-outline-variant/20"><span>Promo Discount</span><span>-₹500</span></div>
+    </div>
+
+    <div class="flex justify-between items-end mb-6">
+      <span class="text-lg font-bold">Total</span>
+      <div class="text-right">
+        <span class="block text-3xl font-extrabold text-primary">₹6,693</span>
+        <span class="text-xs text-on-surface-variant">Inclusive of all taxes</span>
+      </div>
+    </div>
+
+    <button onclick="navigate('checkout')" class="w-full toy-gradient text-on-primary py-4 rounded-full font-bold text-lg shadow-lg hover:scale-102 transition-transform flex items-center justify-center gap-2">
+      Proceed to Checkout <span class="material-symbols-outlined">arrow_forward</span>
+    </button>
+    <button onclick="navigate('home')" class="w-full mt-3 border border-outline-variant/30 text-on-surface-variant py-3 rounded-full font-medium hover:border-primary hover:text-primary transition-all">
+      Continue Shopping
+    </button>
+
+    <!-- Trust -->
+    <div class="mt-6 grid grid-cols-3 gap-3">
+      <div class="bg-surface-container-lowest p-3 rounded-xl text-center"><span class="material-symbols-outlined text-secondary text-2xl">history</span><p class="text-[10px] font-bold mt-1">30-Day Returns</p></div>
+      <div class="bg-surface-container-lowest p-3 rounded-xl text-center"><span class="material-symbols-outlined text-primary text-2xl">lock</span><p class="text-[10px] font-bold mt-1">Secure Pay</p></div>
+      <div class="bg-surface-container-lowest p-3 rounded-xl text-center"><span class="material-symbols-outlined text-tertiary text-2xl">verified_user</span><p class="text-[10px] font-bold mt-1">BIS Certified</p></div>
+    </div>
+  </div>
+</aside>
+</div>
+</main>
+</div>
+
+<!-- ────────────────── PAGE: CHECKOUT ────────────────── -->
+<div id="page-checkout" class="page">
+<main class="max-w-screen-xl mx-auto px-4 md:px-6 py-12">
+<header class="mb-10">
+  <h1 class="text-4xl font-extrabold tracking-tight text-on-surface mb-6">Complete Your Purchase</h1>
+  <div class="flex items-center gap-3 flex-wrap">
+    <div class="flex items-center gap-2 px-5 py-2.5 bg-primary-container text-on-primary-container rounded-full font-bold text-sm">
+      <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-bold">1</span> Shipping
+    </div>
+    <div class="h-px w-6 bg-outline-variant/30"></div>
+    <div class="flex items-center gap-2 px-5 py-2.5 bg-surface-container text-on-surface-variant rounded-full font-medium text-sm">
+      <span class="w-6 h-6 rounded-full bg-outline-variant/50 text-white flex items-center justify-center text-xs">2</span> Review
+    </div>
+    <div class="h-px w-6 bg-outline-variant/30"></div>
+    <div class="flex items-center gap-2 px-5 py-2.5 bg-surface-container text-on-surface-variant rounded-full font-medium text-sm">
+      <span class="w-6 h-6 rounded-full bg-outline-variant/50 text-white flex items-center justify-center text-xs">3</span> Payment
+    </div>
+  </div>
+</header>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+<!-- Form -->
+<div class="lg:col-span-8 space-y-8">
+  <!-- Shipping -->
+  <section class="bg-surface-container-lowest rounded-xl p-6 md:p-8">
+    <h2 class="text-2xl font-bold flex items-center gap-3 mb-6">
+      <span class="material-symbols-outlined text-primary">local_shipping</span> Shipping Address
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div><label class="text-sm font-semibold mb-2 block">First Name</label><input type="text" placeholder="Rahul" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/></div>
+      <div><label class="text-sm font-semibold mb-2 block">Last Name</label><input type="text" placeholder="Sharma" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/></div>
+      <div class="md:col-span-2"><label class="text-sm font-semibold mb-2 block">Street Address</label><input type="text" placeholder="123 Playful Lane, Bandra West" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/></div>
+      <div><label class="text-sm font-semibold mb-2 block">City</label><input type="text" placeholder="Mumbai" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/></div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="text-sm font-semibold mb-2 block">State</label><input type="text" placeholder="MH" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/></div>
+        <div><label class="text-sm font-semibold mb-2 block">PIN Code</label><input type="text" placeholder="400050" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/></div>
+      </div>
+      <div><label class="text-sm font-semibold mb-2 block">Phone</label><input type="tel" placeholder="+91 98765 43210" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-4 focus:ring-2 focus:ring-primary/40 focus:outline-none"/></div>
+    </div>
+  </section>
+
+  <!-- Order Review -->
+  <section class="bg-surface-container-low rounded-xl p-6 md:p-8">
+    <h2 class="text-2xl font-bold flex items-center gap-3 mb-6"><span class="material-symbols-outlined text-primary">shopping_basket</span> Order Review</h2>
+    <div class="space-y-4">
+      <div class="flex items-center gap-4 bg-surface-container-lowest p-4 rounded-xl">
+        <div class="w-16 h-16 rounded-xl bg-surface-container-low flex items-center justify-center text-3xl flex-shrink-0">🧱</div>
+        <div class="flex-1"><h4 class="font-bold">Architectural Block Set</h4><p class="text-sm text-on-surface-variant">Maple Wood · Qty: 1</p></div>
+        <span class="font-bold text-lg text-primary">₹2,499</span>
+      </div>
+      <div class="flex items-center gap-4 bg-surface-container-lowest p-4 rounded-xl">
+        <div class="w-16 h-16 rounded-xl bg-surface-container-low flex items-center justify-center text-3xl flex-shrink-0">🐘</div>
+        <div class="flex-1"><h4 class="font-bold">Ellie the Elephant</h4><p class="text-sm text-on-surface-variant">Organic Cotton · Qty: 2</p></div>
+        <span class="font-bold text-lg text-primary">₹2,598</span>
+      </div>
+      <div class="flex items-center gap-4 bg-surface-container-lowest p-4 rounded-xl">
+        <div class="w-16 h-16 rounded-xl bg-surface-container-low flex items-center justify-center text-3xl flex-shrink-0">🌈</div>
+        <div class="flex-1"><h4 class="font-bold">Rainbow Stacking Tower</h4><p class="text-sm text-on-surface-variant">Maple Wood · Qty: 1</p></div>
+        <span class="font-bold text-lg text-primary">₹999</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payment -->
+  <section class="bg-surface-container-lowest rounded-xl p-6 md:p-8">
+    <h2 class="text-2xl font-bold flex items-center gap-3 mb-6"><span class="material-symbols-outlined text-primary">account_balance_wallet</span> Payment</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <button class="flex items-center justify-between p-5 rounded-xl border-2 border-primary bg-primary/5 text-left hover:bg-primary/10 transition-all">
+        <div><span class="font-bold block">Instant Checkout</span><span class="text-sm text-on-surface-variant">UPI, Cards, Netbanking & Wallets</span></div>
+        <span class="font-black text-primary text-lg">Razorpay</span>
+      </button>
+      <button class="flex items-center justify-between p-5 rounded-xl border-2 border-outline-variant/30 bg-surface-container-low text-left hover:border-outline-variant transition-all">
+        <div><span class="font-bold block">Cash on Delivery</span><span class="text-sm text-on-surface-variant">Pay when delivered</span></div>
+        <span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+      </button>
+    </div>
+    <div class="flex items-center gap-3 text-sm text-on-surface-variant bg-surface-container-low p-4 rounded-xl">
+      <span class="material-symbols-outlined text-primary">verified_user</span> Your transaction is encrypted with 256-bit SSL security.
+    </div>
+  </section>
+</div>
+
+<!-- Summary Sidebar -->
+<aside class="lg:col-span-4 sticky top-24">
+  <div class="bg-surface-container-high/50 rounded-xl p-6 md:p-8 border border-outline-variant/10">
+    <h3 class="text-xl font-bold mb-6">Order Summary</h3>
+    <div class="space-y-3 mb-6">
+      <div class="flex justify-between text-on-surface-variant"><span>Subtotal (3 items)</span><span class="font-medium">₹6,096</span></div>
+      <div class="flex justify-between text-on-surface-variant"><span>Shipping</span><span class="font-medium text-green-600">Free</span></div>
+      <div class="flex justify-between text-on-surface-variant"><span>GST (18%)</span><span class="font-medium">₹1,097</span></div>
+      <div class="flex justify-between text-tertiary font-bold pt-3 border-t border-outline-variant/20"><span>Promo LUDO20</span><span>-₹500</span></div>
+    </div>
+    <div class="flex justify-between items-end mb-6">
+      <span class="font-bold">Total</span>
+      <div class="text-right">
+        <span class="block text-3xl font-extrabold text-primary">₹6,693</span>
+        <span class="text-xs text-on-surface-variant">Inclusive of all taxes</span>
+      </div>
+    </div>
+    <button onclick="navigate('success')" class="w-full toy-gradient text-on-primary py-4 rounded-full font-bold text-lg shadow-lg hover:scale-102 transition-transform flex items-center justify-center gap-2">
+      Place Your Order <span class="material-symbols-outlined">arrow_forward</span>
+    </button>
+    <p class="text-center text-xs text-on-surface-variant mt-3 px-4">By placing your order, you agree to Ludo Market's <a href="#" class="underline">Terms of Service</a>.</p>
+  </div>
+</aside>
+</div>
+</main>
+</div>
+
+<!-- ────────────────── PAGE: ORDER TRACKING ────────────────── -->
+<div id="page-tracking" class="page">
+<main class="pt-8 pb-20 px-4 md:px-8 max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+  <div>
+    <h1 class="text-4xl md:text-5xl font-extrabold font-headline text-primary mb-2">On its way to you!</h1>
+    <p class="text-on-surface-variant">Order ID: <span class="text-primary font-bold">#LUDO-99284-TOY</span></p>
+  </div>
+  <div class="bg-surface-container-high px-6 py-4 rounded-xl flex items-center gap-4 border border-outline-variant/20 toy-shadow">
+    <div class="text-right">
+      <p class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Arriving By</p>
+      <p class="text-xl font-extrabold font-headline text-primary">Wed, 24 Oct</p>
+    </div>
+    <div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container">
+      <span class="material-symbols-outlined">calendar_today</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Tracking Timeline -->
+<div class="lg:col-span-8 space-y-6">
+  <!-- Progress -->
+  <div class="bg-surface-container-lowest p-8 rounded-xl toy-shadow">
+    <h2 class="font-headline font-bold text-xl mb-8">Tracking Progress</h2>
+    <div class="space-y-6">
+      <!-- Step: Ordered -->
+      <div class="flex gap-4">
+        <div class="flex flex-col items-center">
+          <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-lg">
+            <span class="material-symbols-outlined text-lg">check</span>
+          </div>
+          <div class="w-0.5 h-10 bg-primary mt-1"></div>
+        </div>
+        <div class="pt-2">
+          <h4 class="font-bold text-on-surface">Order Placed</h4>
+          <p class="text-sm text-on-surface-variant">Mon, 21 Oct · 2:34 PM</p>
+          <p class="text-sm text-on-surface-variant mt-1">Your order has been confirmed and is being prepared.</p>
+        </div>
+      </div>
+      <!-- Step: Packed -->
+      <div class="flex gap-4">
+        <div class="flex flex-col items-center">
+          <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-lg">
+            <span class="material-symbols-outlined text-lg">check</span>
+          </div>
+          <div class="w-0.5 h-10 bg-primary mt-1"></div>
+        </div>
+        <div class="pt-2">
+          <h4 class="font-bold text-on-surface">Packed & Ready</h4>
+          <p class="text-sm text-on-surface-variant">Mon, 21 Oct · 6:00 PM</p>
+          <p class="text-sm text-on-surface-variant mt-1">Our curators have packed your toys with care.</p>
+        </div>
+      </div>
+      <!-- Step: Shipped (Active) -->
+      <div class="flex gap-4">
+        <div class="flex flex-col items-center">
+          <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container shadow-lg ring-4 ring-secondary-container/30 animate-pulse">
+            <span class="material-symbols-outlined text-lg">local_shipping</span>
+          </div>
+          <div class="w-0.5 h-10 bg-outline-variant/30 mt-1"></div>
+        </div>
+        <div class="pt-2">
+          <h4 class="font-bold text-on-surface flex items-center gap-2">In Transit <span class="text-xs bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-medium">Active</span></h4>
+          <p class="text-sm text-on-surface-variant">Tue, 22 Oct · 9:15 AM</p>
+          <p class="text-sm text-on-surface-variant mt-1">Your order is on the way — currently in Mumbai hub.</p>
+        </div>
+      </div>
+      <!-- Step: Delivered -->
+      <div class="flex gap-4">
+        <div class="flex flex-col items-center">
+          <div class="w-10 h-10 rounded-full bg-outline-variant/30 flex items-center justify-center text-on-surface-variant">
+            <span class="material-symbols-outlined text-lg">home</span>
+          </div>
+        </div>
+        <div class="pt-2">
+          <h4 class="font-semibold text-on-surface-variant">Delivered</h4>
+          <p class="text-sm text-on-surface-variant">Expected Wed, 24 Oct</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Map Placeholder -->
+  <div class="bg-surface-container-lowest p-6 rounded-xl toy-shadow">
+    <h2 class="font-headline font-bold text-xl mb-4">Live Location</h2>
+    <div class="h-48 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl flex items-center justify-center relative overflow-hidden">
+      <div class="absolute inset-0 flex items-center justify-center opacity-20">
+        <span class="material-symbols-outlined text-[120px] text-primary">map</span>
+      </div>
+      <div class="relative z-10 text-center">
+        <div class="w-12 h-12 bg-primary rounded-full mx-auto mb-2 flex items-center justify-center text-on-primary shadow-xl">
+          <span class="material-symbols-outlined">local_shipping</span>
+        </div>
+        <p class="font-bold text-on-surface text-sm">Your order is near Thane, Mumbai</p>
+        <p class="text-xs text-on-surface-variant">~35 km from your delivery address</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Details -->
+<div class="lg:col-span-4 space-y-6">
+  <div class="bg-surface-container-lowest p-6 rounded-xl toy-shadow">
+    <h3 class="font-headline font-bold text-lg mb-4">Order Items</h3>
+    <div class="space-y-4">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-xl bg-surface-container-low flex items-center justify-center text-2xl">🧱</div>
+        <div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">Architectural Block Set</p><p class="text-xs text-on-surface-variant">Qty: 1</p></div>
+        <span class="font-bold text-primary text-sm">₹2,499</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-xl bg-surface-container-low flex items-center justify-center text-2xl">🐘</div>
+        <div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">Ellie the Elephant</p><p class="text-xs text-on-surface-variant">Qty: 2</p></div>
+        <span class="font-bold text-primary text-sm">₹2,598</span>
+      </div>
+    </div>
+    <div class="border-t border-outline-variant/20 mt-4 pt-4">
+      <div class="flex justify-between font-bold"><span>Total Paid</span><span class="text-primary">₹6,693</span></div>
+    </div>
+  </div>
+
+  <div class="bg-surface-container-lowest p-6 rounded-xl toy-shadow">
+    <h3 class="font-headline font-bold text-lg mb-4">Delivery Address</h3>
+    <p class="font-semibold">Rahul Sharma</p>
+    <p class="text-sm text-on-surface-variant mt-1">123 Playful Lane, Bandra West<br/>Mumbai, MH 400050</p>
+    <p class="text-sm text-on-surface-variant mt-1">📞 +91 98765 43210</p>
+  </div>
+
+  <button onclick="showToast('Downloading invoice PDF...')" class="w-full flex items-center justify-center gap-2 bg-primary text-on-primary py-3 rounded-full font-bold hover:bg-primary-dim transition-colors">
+    <span class="material-symbols-outlined">download</span> Download Invoice
+  </button>
+  <button onclick="navigate('chatbot')" class="w-full flex items-center justify-center gap-2 border border-outline-variant/30 text-on-surface-variant py-3 rounded-full font-medium hover:border-primary hover:text-primary transition-all">
+    <span class="material-symbols-outlined">support_agent</span> Need Help?
+  </button>
+</div>
+</div>
+</main>
+</div>
+
+<!-- ────────────────── PAGE: ORDER SUCCESS ────────────────── -->
+<div id="page-success" class="page">
+<main class="pt-16 pb-20 px-4 md:px-6 max-w-4xl mx-auto text-center">
+<!-- Confetti Animation -->
+<div class="relative mb-12">
+  <div class="absolute -top-8 left-1/4 w-32 h-32 bg-tertiary-container/40 rounded-full blur-3xl"></div>
+  <div class="absolute -top-8 right-1/4 w-32 h-32 bg-primary-container/40 rounded-full blur-3xl"></div>
+  
+  <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-primary-container text-on-primary-container shadow-2xl mb-8 ring-8 ring-primary-container/20">
+    <span class="material-symbols-outlined text-5xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+  </div>
+  
+  <h1 class="text-5xl md:text-7xl font-extrabold font-headline text-on-surface tracking-tight mb-4">
+    Your Toy is on its Way! 🎉
+  </h1>
+  <p class="text-xl text-on-surface-variant max-w-xl mx-auto mb-6">
+    We've received your order and our curators are preparing your package with extra love.
+  </p>
+  
+  <div class="flex flex-col sm:flex-row gap-4 justify-center">
+    <button onclick="navigate('tracking')" class="toy-gradient text-on-primary px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:scale-105 transition-transform flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined">local_shipping</span> Track Your Order
+    </button>
+    <button onclick="showToast('Downloading invoice PDF...')" class="bg-surface-container-high text-on-surface px-8 py-4 rounded-full font-bold hover:bg-surface-container-highest transition-colors flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined">download</span> Download Invoice
+    </button>
+  </div>
+</div>
+
+<!-- Order Details Bento -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
+  <div class="bg-surface-container-lowest rounded-xl p-6">
+    <p class="text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-2">Order ID</p>
+    <p class="text-xl font-extrabold text-primary">#LUDO-99284-TOY</p>
+  </div>
+  <div class="bg-surface-container-lowest rounded-xl p-6">
+    <p class="text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-2">Arriving By</p>
+    <p class="text-xl font-extrabold text-on-surface">Wed, 24 Oct 2024</p>
+  </div>
+  <div class="bg-surface-container-lowest rounded-xl p-6">
+    <p class="text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-2">Total Paid</p>
+    <p class="text-xl font-extrabold text-primary">₹6,693</p>
+  </div>
+</div>
+
+<!-- Items Ordered -->
+<div class="bg-surface-container-lowest rounded-xl p-6 mb-8 text-left">
+  <h2 class="font-bold text-xl mb-4">Items Ordered</h2>
+  <div class="space-y-4">
+    <div class="flex items-center gap-4"><div class="w-12 h-12 bg-surface-container-low rounded-xl flex items-center justify-center text-2xl">🧱</div><div class="flex-1"><p class="font-bold">Architectural Block Set</p><p class="text-sm text-on-surface-variant">Qty: 1</p></div><span class="font-bold text-primary">₹2,499</span></div>
+    <div class="flex items-center gap-4"><div class="w-12 h-12 bg-surface-container-low rounded-xl flex items-center justify-center text-2xl">🐘</div><div class="flex-1"><p class="font-bold">Ellie the Elephant</p><p class="text-sm text-on-surface-variant">Qty: 2</p></div><span class="font-bold text-primary">₹2,598</span></div>
+    <div class="flex items-center gap-4"><div class="w-12 h-12 bg-surface-container-low rounded-xl flex items-center justify-center text-2xl">🌈</div><div class="flex-1"><p class="font-bold">Rainbow Stacking Tower</p><p class="text-sm text-on-surface-variant">Qty: 1</p></div><span class="font-bold text-primary">₹999</span></div>
+  </div>
+</div>
+
+<div class="flex flex-col sm:flex-row gap-4 justify-center">
+  <button onclick="navigate('home')" class="toy-gradient text-on-primary px-8 py-4 rounded-full font-bold hover:scale-102 transition-transform flex items-center gap-2">
+    <span class="material-symbols-outlined">storefront</span> Continue Shopping
+  </button>
+  <button onclick="navigate('chatbot')" class="border border-outline-variant/30 text-on-surface-variant px-8 py-4 rounded-full font-medium hover:border-primary hover:text-primary transition-all flex items-center gap-2">
+    <span class="material-symbols-outlined">support_agent</span> Get Support
+  </button>
+</div>
+</main>
+</div>
+
+<!-- ────────────────── PAGE: SELLER DASHBOARD ────────────────── -->
+<div id="page-seller" class="page">
+<div class="flex min-h-screen">
+<!-- Seller Sidebar -->
+<aside class="hidden md:flex flex-col w-64 bg-slate-50 dark:bg-slate-950 p-4 space-y-2 sticky top-16 h-[calc(100vh-64px)] border-r border-slate-200 dark:border-slate-800">
+  <div class="flex items-center gap-3 px-2 mb-6">
+    <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary">
+      <span class="material-symbols-outlined">toys</span>
+    </div>
+    <div>
+      <h2 class="text-base font-bold text-blue-800 dark:text-blue-200">Vendor Studio</h2>
+      <p class="text-[10px] text-slate-500 uppercase tracking-wider">Managing Toy Store</p>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-1">
+    <a onclick="event.preventDefault(); switchSellerTab('dashboard')" href="#" class="seller-nav flex items-center gap-3 px-4 py-3 bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-100 rounded-full font-bold text-sm transition-colors" data-tab="dashboard">
+      <span class="material-symbols-outlined text-lg">dashboard</span> Dashboard
+    </a>
+    <a onclick="event.preventDefault(); switchSellerTab('inventory')" href="#" class="seller-nav flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-sm transition-colors" data-tab="inventory">
+      <span class="material-symbols-outlined text-lg">inventory_2</span> Inventory
+    </a>
+    <a onclick="event.preventDefault(); switchSellerTab('orders')" href="#" class="seller-nav flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-sm transition-colors" data-tab="orders">
+      <span class="material-symbols-outlined text-lg">shopping_bag</span> Orders
+    </a>
+    <a onclick="event.preventDefault(); switchSellerTab('analytics')" href="#" class="seller-nav flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-sm transition-colors" data-tab="analytics">
+      <span class="material-symbols-outlined text-lg">leaderboard</span> Analytics
+    </a>
+    <a onclick="event.preventDefault(); switchSellerTab('settings')" href="#" class="seller-nav flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-sm transition-colors" data-tab="settings">
+      <span class="material-symbols-outlined text-lg">settings</span> Settings
+    </a>
+  </nav>
+  <button onclick="showToast('Add New Toy modal coming soon!')" class="w-full py-3 px-4 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-full font-bold text-sm flex items-center justify-center gap-2 hover:scale-102 transition-transform">
+    <span class="material-symbols-outlined text-lg">add</span> Add New Toy
+  </button>
+</aside>
+
+<!-- Seller Main Content -->
+<main class="flex-1 p-6 md:p-8">
+  <!-- Dashboard Tab -->
+  <div id="seller-dashboard" class="seller-tab">
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 class="text-3xl font-extrabold font-headline text-on-surface">Good morning, Priya! 👋</h1>
+        <p class="text-on-surface-variant">Here's your store overview for today</p>
+      </div>
+      <select class="bg-surface-container-low border border-outline-variant/30 rounded-full px-4 py-2 text-sm focus:outline-none">
+        <option>Last 30 Days</option><option>Last 7 Days</option><option>This Year</option>
+      </select>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div class="bg-surface-container-lowest rounded-xl p-5 hover:shadow-md transition-all">
+        <span class="material-symbols-outlined text-primary text-2xl mb-2 block">payments</span>
+        <p class="text-2xl font-extrabold text-on-surface">₹1.24L</p>
+        <p class="text-xs text-on-surface-variant mt-1">Total Revenue</p>
+        <p class="text-xs text-green-600 font-semibold mt-1">▲ 18% vs last month</p>
+      </div>
+      <div class="bg-surface-container-lowest rounded-xl p-5 hover:shadow-md transition-all">
+        <span class="material-symbols-outlined text-secondary text-2xl mb-2 block">shopping_bag</span>
+        <p class="text-2xl font-extrabold text-on-surface">247</p>
+        <p class="text-xs text-on-surface-variant mt-1">Orders Received</p>
+        <p class="text-xs text-green-600 font-semibold mt-1">▲ 12% vs last month</p>
+      </div>
+      <div class="bg-surface-container-lowest rounded-xl p-5 hover:shadow-md transition-all">
+        <span class="material-symbols-outlined text-tertiary text-2xl mb-2 block">inventory_2</span>
+        <p class="text-2xl font-extrabold text-on-surface">38</p>
+        <p class="text-xs text-on-surface-variant mt-1">Products Listed</p>
+        <p class="text-xs text-yellow-600 font-semibold mt-1">3 low in stock</p>
+      </div>
+      <div class="bg-surface-container-lowest rounded-xl p-5 hover:shadow-md transition-all">
+        <span class="material-symbols-outlined text-primary text-2xl mb-2 block">star</span>
+        <p class="text-2xl font-extrabold text-on-surface">4.8</p>
+        <p class="text-xs text-on-surface-variant mt-1">Avg. Rating</p>
+        <p class="text-xs text-green-600 font-semibold mt-1">142 reviews</p>
+      </div>
+    </div>
+
+    <!-- Revenue Chart (simplified) -->
+    <div class="bg-surface-container-lowest rounded-xl p-6 mb-6">
+      <h2 class="font-bold text-lg mb-4">Revenue Overview</h2>
+      <div class="flex items-end gap-2 h-32">
+        <div class="flex-1 bg-primary/20 rounded-t-lg hover:bg-primary/40 transition-colors cursor-pointer relative group" style="height:60%">
+          <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-on-surface-variant opacity-0 group-hover:opacity-100">₹18K</div>
+        </div>
+        <div class="flex-1 bg-primary/20 rounded-t-lg hover:bg-primary/40 transition-colors cursor-pointer relative group" style="height:75%">
+          <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-on-surface-variant opacity-0 group-hover:opacity-100">₹23K</div>
+        </div>
+        <div class="flex-1 bg-primary/20 rounded-t-lg hover:bg-primary/40 transition-colors cursor-pointer relative group" style="height:50%">
+          <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-on-surface-variant opacity-0 group-hover:opacity-100">₹15K</div>
+        </div>
+        <div class="flex-1 bg-primary rounded-t-lg hover:bg-primary-dim transition-colors cursor-pointer relative group" style="height:100%">
+          <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-primary opacity-0 group-hover:opacity-100">₹38K</div>
+        </div>
+        <div class="flex-1 bg-primary/20 rounded-t-lg hover:bg-primary/40 transition-colors cursor-pointer relative group" style="height:80%">
+          <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-on-surface-variant opacity-0 group-hover:opacity-100">₹28K</div>
+        </div>
+        <div class="flex-1 bg-primary/20 rounded-t-lg hover:bg-primary/40 transition-colors cursor-pointer relative group" style="height:65%">
+          <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-on-surface-variant opacity-0 group-hover:opacity-100">₹20K</div>
+        </div>
+      </div>
+      <div class="flex justify-between text-xs text-on-surface-variant mt-2">
+        <span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span>
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="bg-surface-container-lowest rounded-xl p-6">
+      <h2 class="font-bold text-lg mb-4">Recent Orders</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-on-surface-variant text-left border-b border-outline-variant/20">
+              <th class="pb-3 font-semibold">Order ID</th>
+              <th class="pb-3 font-semibold">Customer</th>
+              <th class="pb-3 font-semibold">Product</th>
+              <th class="pb-3 font-semibold">Amount</th>
+              <th class="pb-3 font-semibold">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-variant/10">
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="py-3 font-mono text-xs">#LUDO-99284</td>
+              <td class="py-3">Priya S.</td>
+              <td class="py-3">Block Set + Elephant</td>
+              <td class="py-3 font-bold text-primary">₹6,693</td>
+              <td class="py-3"><span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">Shipping</span></td>
+            </tr>
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="py-3 font-mono text-xs">#LUDO-99280</td>
+              <td class="py-3">Amit K.</td>
+              <td class="py-3">Robo Builder Kit</td>
+              <td class="py-3 font-bold text-primary">₹3,499</td>
+              <td class="py-3"><span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full">Delivered</span></td>
+            </tr>
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="py-3 font-mono text-xs">#LUDO-99276</td>
+              <td class="py-3">Sneha M.</td>
+              <td class="py-3">Stacking Tower x2</td>
+              <td class="py-3 font-bold text-primary">₹1,998</td>
+              <td class="py-3"><span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">Processing</span></td>
+            </tr>
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="py-3 font-mono text-xs">#LUDO-99271</td>
+              <td class="py-3">Rajan P.</td>
+              <td class="py-3">Montessori Math Set</td>
+              <td class="py-3 font-bold text-primary">₹1,799</td>
+              <td class="py-3"><span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full">Delivered</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Other seller tabs -->
+  <div id="seller-inventory" class="seller-tab hidden">
+    <h1 class="text-3xl font-extrabold font-headline mb-6">Inventory Management</h1>
+    <div class="bg-surface-container-lowest rounded-xl p-6">
+      <div class="flex items-center justify-between mb-6">
+        <input type="search" placeholder="Search products..." class="bg-surface-container-low border border-outline-variant/30 rounded-full px-4 py-2 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+        <button onclick="showToast('Add product modal coming!')" class="bg-primary text-on-primary px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2"><span class="material-symbols-outlined text-lg">add</span> Add Product</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="border border-outline-variant/20 rounded-xl p-4"><div class="flex items-center gap-3 mb-3"><div class="text-3xl">🧱</div><div><p class="font-bold text-sm">Architectural Block Set</p><p class="text-xs text-on-surface-variant">SKU: WW-BS-001</p></div></div><div class="flex justify-between text-sm"><span class="text-on-surface-variant">Stock: <strong class="text-on-surface">24</strong></span><span class="text-on-surface-variant">Price: <strong class="text-primary">₹2,499</strong></span></div><div class="mt-3 w-full bg-surface-container-low rounded-full h-1.5"><div class="bg-primary h-1.5 rounded-full" style="width:60%"></div></div></div>
+        <div class="border border-outline-variant/20 rounded-xl p-4"><div class="flex items-center gap-3 mb-3"><div class="text-3xl">🐘</div><div><p class="font-bold text-sm">Ellie the Elephant</p><p class="text-xs text-on-surface-variant">SKU: SD-EL-001</p></div></div><div class="flex justify-between text-sm"><span class="text-on-surface-variant">Stock: <strong class="text-yellow-600">3</strong></span><span class="text-on-surface-variant">Price: <strong class="text-primary">₹1,299</strong></span></div><div class="mt-3 w-full bg-surface-container-low rounded-full h-1.5"><div class="bg-yellow-500 h-1.5 rounded-full" style="width:15%"></div></div></div>
+        <div class="border border-outline-variant/20 rounded-xl p-4"><div class="flex items-center gap-3 mb-3"><div class="text-3xl">🤖</div><div><p class="font-bold text-sm">Robo Builder Kit</p><p class="text-xs text-on-surface-variant">SKU: TK-RB-001</p></div></div><div class="flex justify-between text-sm"><span class="text-on-surface-variant">Stock: <strong class="text-on-surface">41</strong></span><span class="text-on-surface-variant">Price: <strong class="text-primary">₹3,499</strong></span></div><div class="mt-3 w-full bg-surface-container-low rounded-full h-1.5"><div class="bg-primary h-1.5 rounded-full" style="width:80%"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="seller-orders" class="seller-tab hidden">
+    <h1 class="text-3xl font-extrabold font-headline mb-6">Order Management</h1>
+    <div class="bg-surface-container-lowest rounded-xl p-6">
+      <div class="space-y-4">
+        <div class="flex items-center gap-4 p-4 border border-outline-variant/20 rounded-xl hover:bg-surface-container-low transition-all">
+          <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center"><span class="material-symbols-outlined text-yellow-600">local_shipping</span></div>
+          <div class="flex-1"><p class="font-bold">#LUDO-99284 — Priya Sharma</p><p class="text-sm text-on-surface-variant">3 items · ₹6,693 · Bandra, Mumbai</p></div>
+          <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">Shipping</span>
+        </div>
+        <div class="flex items-center gap-4 p-4 border border-outline-variant/20 rounded-xl hover:bg-surface-container-low transition-all">
+          <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center"><span class="material-symbols-outlined text-blue-600">hourglass_top</span></div>
+          <div class="flex-1"><p class="font-bold">#LUDO-99276 — Sneha Malhotra</p><p class="text-sm text-on-surface-variant">2 items · ₹1,998 · Pune, MH</p></div>
+          <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">Processing</span>
+        </div>
+        <div class="flex items-center gap-4 p-4 border border-outline-variant/20 rounded-xl hover:bg-surface-container-low transition-all">
+          <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center"><span class="material-symbols-outlined text-green-600">check_circle</span></div>
+          <div class="flex-1"><p class="font-bold">#LUDO-99280 — Amit Kumar</p><p class="text-sm text-on-surface-variant">1 item · ₹3,499 · Delhi</p></div>
+          <span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full">Delivered</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="seller-analytics" class="seller-tab hidden">
+    <h1 class="text-3xl font-extrabold font-headline mb-6">Analytics</h1>
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="bg-surface-container-lowest rounded-xl p-6"><h3 class="text-lg font-bold mb-4">Top Products</h3>
+        <div class="space-y-3">
+          <div class="flex items-center gap-3"><span class="text-2xl">🧱</span><div class="flex-1"><p class="text-sm font-bold">Architectural Block Set</p><div class="bg-surface-container-low rounded-full h-2 mt-1"><div class="bg-primary h-2 rounded-full" style="width:85%"></div></div></div><span class="text-xs text-primary font-bold">85 sold</span></div>
+          <div class="flex items-center gap-3"><span class="text-2xl">🤖</span><div class="flex-1"><p class="text-sm font-bold">Robo Builder Kit</p><div class="bg-surface-container-low rounded-full h-2 mt-1"><div class="bg-primary h-2 rounded-full" style="width:62%"></div></div></div><span class="text-xs text-primary font-bold">62 sold</span></div>
+          <div class="flex items-center gap-3"><span class="text-2xl">🐘</span><div class="flex-1"><p class="text-sm font-bold">Ellie the Elephant</p><div class="bg-surface-container-low rounded-full h-2 mt-1"><div class="bg-primary h-2 rounded-full" style="width:43%"></div></div></div><span class="text-xs text-primary font-bold">43 sold</span></div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-xl p-6"><h3 class="text-lg font-bold mb-4">Customer Stats</h3>
+        <div class="space-y-4">
+          <div class="flex justify-between"><span class="text-on-surface-variant text-sm">Repeat Customers</span><span class="font-bold">68%</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant text-sm">Avg. Order Value</span><span class="font-bold text-primary">₹3,421</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant text-sm">Return Rate</span><span class="font-bold text-green-600">2.1%</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant text-sm">Customer Rating</span><span class="font-bold text-yellow-600">⭐ 4.8</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="seller-settings" class="seller-tab hidden">
+    <h1 class="text-3xl font-extrabold font-headline mb-6">Store Settings</h1>
+    <div class="bg-surface-container-lowest rounded-xl p-6 space-y-4 max-w-lg">
+      <div><label class="text-sm font-semibold mb-2 block">Store Name</label><input type="text" value="Wooden Wonder Co." class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"/></div>
+      <div><label class="text-sm font-semibold mb-2 block">Store Description</label><textarea class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-3 focus:outline-none focus:ring-2 focus:ring-primary/40 h-24">Premium handcrafted wooden toys for modern families.</textarea></div>
+      <div><label class="text-sm font-semibold mb-2 block">Contact Email</label><input type="email" value="seller@woodenwonder.in" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-DEFAULT p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"/></div>
+      <button onclick="showToast('Settings saved! ✅')" class="toy-gradient text-on-primary px-8 py-3 rounded-full font-bold hover:scale-102 transition-transform">Save Changes</button>
+    </div>
+  </div>
+</main>
+</div>
+</div>
+
+<!-- ────────────────── PAGE: AI CHATBOT ────────────────── -->
+<div id="page-chatbot" class="page">
+<main class="pt-8 pb-20 px-4 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Hero Context -->
+<div class="lg:col-span-7 space-y-6">
+  <section class="bg-surface-container-low p-8 md:p-12 rounded-xl relative overflow-hidden">
+    <div class="relative z-10 max-w-lg">
+      <h1 class="text-4xl md:text-5xl font-extrabold font-headline text-on-surface mb-4 leading-tight">Need help with your <span class="text-primary">Toybox?</span></h1>
+      <p class="text-on-surface-variant text-lg mb-8">Our AI-powered Ludo Bot is here to help with tracking, refunds, and any questions about your orders.</p>
+      <div class="flex flex-wrap gap-3">
+        <button onclick="addChatMsg('Track my order #LUDO-99284')" class="bg-surface-container-lowest text-on-surface text-sm font-medium px-4 py-2 rounded-full hover:bg-primary hover:text-on-primary transition-all border border-outline-variant/20">📦 Track my order</button>
+        <button onclick="addChatMsg('How do I return a product?')" class="bg-surface-container-lowest text-on-surface text-sm font-medium px-4 py-2 rounded-full hover:bg-primary hover:text-on-primary transition-all border border-outline-variant/20">🔄 Return policy</button>
+        <button onclick="addChatMsg('I need a refund for order #LUDO-99280')" class="bg-surface-container-lowest text-on-surface text-sm font-medium px-4 py-2 rounded-full hover:bg-primary hover:text-on-primary transition-all border border-outline-variant/20">💰 Request refund</button>
+        <button onclick="addChatMsg('What toys are safe for a 2 year old?')" class="bg-surface-container-lowest text-on-surface text-sm font-medium px-4 py-2 rounded-full hover:bg-primary hover:text-on-primary transition-all border border-outline-variant/20">🧸 Toy recommendations</button>
+      </div>
+    </div>
+    <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-tertiary-container rounded-full blur-3xl opacity-30"></div>
+  </section>
+
+  <!-- FAQ Cards -->
+  <div class="grid grid-cols-2 gap-4">
+    <div class="bg-surface-container-lowest p-5 rounded-xl hover:shadow-md transition-all cursor-pointer" onclick="addChatMsg('When will my order arrive?')">
+      <span class="material-symbols-outlined text-primary text-2xl mb-2 block">schedule</span>
+      <h3 class="font-bold text-sm mb-1">Delivery Times</h3>
+      <p class="text-xs text-on-surface-variant">Estimated arrival & delays</p>
+    </div>
+    <div class="bg-surface-container-lowest p-5 rounded-xl hover:shadow-md transition-all cursor-pointer" onclick="addChatMsg('How do I cancel my order?')">
+      <span class="material-symbols-outlined text-secondary text-2xl mb-2 block">cancel</span>
+      <h3 class="font-bold text-sm mb-1">Cancel Order</h3>
+      <p class="text-xs text-on-surface-variant">Before it ships</p>
+    </div>
+    <div class="bg-surface-container-lowest p-5 rounded-xl hover:shadow-md transition-all cursor-pointer" onclick="addChatMsg('What payment methods do you accept?')">
+      <span class="material-symbols-outlined text-tertiary text-2xl mb-2 block">payments</span>
+      <h3 class="font-bold text-sm mb-1">Payment Methods</h3>
+      <p class="text-xs text-on-surface-variant">UPI, Cards, Wallets</p>
+    </div>
+    <div class="bg-surface-container-lowest p-5 rounded-xl hover:shadow-md transition-all cursor-pointer" onclick="navigate('tracking')">
+      <span class="material-symbols-outlined text-primary text-2xl mb-2 block">local_shipping</span>
+      <h3 class="font-bold text-sm mb-1">Track Order</h3>
+      <p class="text-xs text-on-surface-variant">Real-time updates</p>
+    </div>
+  </div>
+</div>
+
+<!-- Chat Panel -->
+<div class="lg:col-span-5">
+  <div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-xl flex flex-col h-[600px]">
+    <!-- Chat Header -->
+    <div class="toy-gradient p-4 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+        <span class="material-symbols-outlined text-white text-xl">smart_toy</span>
+      </div>
+      <div>
+        <p class="text-white font-bold">Ludo Bot</p>
+        <div class="flex items-center gap-1.5"><span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span><span class="text-white/80 text-xs">Online · AI-powered</span></div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+      <div class="flex gap-3">
+        <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-on-primary-container text-sm">smart_toy</span>
+        </div>
+        <div class="bg-surface-container-low rounded-xl rounded-tl-none p-3 max-w-[80%]">
+          <p class="text-sm">Hi! I'm Ludo Bot 👋 I'm here to help with your Toybox. Ask me about orders, returns, or toy recommendations!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Input -->
+    <div class="p-4 border-t border-outline-variant/20">
+      <div class="flex gap-2">
+        <input id="chat-input" type="text" placeholder="Ask me anything..." class="flex-1 bg-surface-container-low border border-outline-variant/30 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" onkeydown="if(event.key==='Enter') sendChat()"/>
+        <button onclick="sendChat()" class="toy-gradient text-on-primary w-10 h-10 rounded-full flex items-center justify-center hover:scale-105 transition-transform flex-shrink-0">
+          <span class="material-symbols-outlined text-lg">send</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+</div>
+
+</div> <!-- /app-root -->
+
+<!-- ═══════════════════════════════════════════════════════════════
+     FLOATING CHATBOT BUTTON (on all pages except chatbot page)
+═══════════════════════════════════════════════════════════════ -->
+<button id="float-chat-btn" onclick="navigate('chatbot')" class="fixed bottom-6 right-6 z-40 w-14 h-14 toy-gradient rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-transform" title="AI Support">
+  <span class="material-symbols-outlined text-white text-2xl">support_agent</span>
+  <span class="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-white animate-pulse"></span>
+</button>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TOAST NOTIFICATION
+═══════════════════════════════════════════════════════════════ -->
+<div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none">
+  <div class="bg-on-surface text-surface-container-lowest px-6 py-3 rounded-full text-sm font-semibold shadow-2xl flex items-center gap-2">
+    <span id="toast-msg">Done!</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     UNIFIED FOOTER
+═══════════════════════════════════════════════════════════════ -->
+<footer id="main-footer" class="bg-slate-100 dark:bg-slate-950 w-full rounded-t-3xl mt-8">
+  <div class="max-w-screen-2xl mx-auto px-6 py-12">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-base">toys</span></div>
+          <span class="font-extrabold text-blue-800 dark:text-blue-200">Ludo Market</span>
+        </div>
+        <p class="text-sm text-slate-500 dark:text-slate-400">India's premium AI-powered toy marketplace for modern families.</p>
+      </div>
+      <div>
+        <h4 class="font-bold text-on-surface mb-3 text-sm uppercase tracking-wider">Shop</h4>
+        <div class="space-y-2">
+          <button onclick="navigate('products')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">All Products</button>
+          <button onclick="navigate('curated')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">Shop by Age</button>
+          <button onclick="navigate('home')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">New Arrivals</button>
+          <button onclick="navigate('home')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">Deals & Offers</button>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-bold text-on-surface mb-3 text-sm uppercase tracking-wider">Support</h4>
+        <div class="space-y-2">
+          <button onclick="navigate('chatbot')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">AI Support Bot</button>
+          <button onclick="navigate('tracking')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">Track Order</button>
+          <button onclick="showToast('Returns portal coming soon!')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">Returns & Refunds</button>
+          <button onclick="showToast('FAQ page coming soon!')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">FAQ</button>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-bold text-on-surface mb-3 text-sm uppercase tracking-wider">Sell</h4>
+        <div class="space-y-2">
+          <button onclick="navigate('seller')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">Seller Dashboard</button>
+          <button onclick="navigate('login')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">Become a Seller</button>
+          <button onclick="showToast('Guidelines coming soon!')" class="block text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors text-left">Seller Guidelines</button>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-slate-200 dark:border-slate-800 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="text-sm text-slate-500 dark:text-slate-400">© 2024 Ludo Market. Built with AI ✨</p>
+      <div class="flex gap-6">
+        <button onclick="showToast('Privacy Policy page coming!')" class="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors">Privacy Policy</button>
+        <button onclick="showToast('Terms page coming!')" class="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors">Terms of Service</button>
+        <button onclick="showToast('Shipping info coming!')" class="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors">Shipping Info</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     GLOBAL JAVASCRIPT — ROUTING, STATE, INTERACTIONS
+═══════════════════════════════════════════════════════════════ -->
+<script>
+// ─── STATE ───────────────────────────────────────────────
+let cartCount = 3;
+let isDark = false;
+let currentPage = 'home';
+let productQty = 1;
+
+const PAGE_TITLES = {
+  home: 'Home',
+  login: 'Login / Sign Up',
+  products: 'Browse Products',
+  product_detail: 'Product Details',
+  curated: 'Shop by Age',
+  cart: 'Cart & Wishlist',
+  checkout: 'Checkout',
+  tracking: 'Order Tracking',
+  success: 'Order Confirmed!',
+  seller: 'Seller Dashboard',
+  chatbot: 'AI Support'
+};
+
+// ─── ROUTING ─────────────────────────────────────────────
+function navigate(pageId) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  
+  // Show target page
+  const target = document.getElementById('page-' + pageId);
+  if (target) {
+    target.classList.add('active');
+    currentPage = pageId;
+  }
+  
+  // Update breadcrumb
+  const bcBar = document.getElementById('breadcrumb-bar');
+  const bcCurrent = document.getElementById('breadcrumb-current');
+  if (pageId === 'home') {
+    bcBar.classList.add('hidden');
+  } else {
+    bcBar.classList.remove('hidden');
+    bcCurrent.textContent = PAGE_TITLES[pageId] || pageId;
+  }
+  
+  // Update nav active state
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.remove('active-page');
+    if (link.dataset.page === pageId) link.classList.add('active-page');
+  });
+  
+  // Hide/show float chat button
+  document.getElementById('float-chat-btn').style.display = pageId === 'chatbot' ? 'none' : 'flex';
+  
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  
+  // Update URL hash
+  window.location.hash = pageId;
+  
+  // Update page title
+  document.title = (PAGE_TITLES[pageId] || pageId) + ' | Ludo Market';
+}
+
+// Handle hash-based routing
+window.addEventListener('hashchange', () => {
+  const hash = window.location.hash.replace('#', '');
+  if (hash && document.getElementById('page-' + hash)) {
+    navigate(hash);
+  }
+});
+
+// Load page from hash on initial load
+window.addEventListener('DOMContentLoaded', () => {
+  const hash = window.location.hash.replace('#', '');
+  if (hash && document.getElementById('page-' + hash)) {
+    navigate(hash);
+  }
+});
+
+// ─── DARK MODE ───────────────────────────────────────────
+function toggleDark() {
+  isDark = !isDark;
+  document.documentElement.classList.toggle('dark', isDark);
+  document.getElementById('dark-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+}
+
+// ─── MOBILE MENU ─────────────────────────────────────────
+let mobileOpen = false;
+function toggleMobile() {
+  mobileOpen = !mobileOpen;
+  const menu = document.getElementById('mobile-menu');
+  menu.style.maxHeight = mobileOpen ? '400px' : '0';
+  document.getElementById('hamburger-icon').textContent = mobileOpen ? 'close' : 'menu';
+}
+
+// ─── CART ─────────────────────────────────────────────────
+function addToCart() {
+  cartCount++;
+  document.getElementById('cart-badge').textContent = cartCount;
+  showToast('Added to cart! 🛒');
+}
+
+// ─── PRODUCT QUANTITY ────────────────────────────────────
+function changeQty(delta) {
+  productQty = Math.max(1, productQty + delta);
+  const el = document.getElementById('qty-display');
+  if (el) el.textContent = productQty;
+}
+
+// ─── TOAST ────────────────────────────────────────────────
+let toastTimeout;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toast-msg');
+  toastMsg.textContent = msg;
+  toast.style.opacity = '1';
+  toast.style.pointerEvents = 'auto';
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.pointerEvents = 'none';
+  }, 2500);
+}
+
+// ─── AUTH TABS ────────────────────────────────────────────
+function switchAuthTab(tab) {
+  const loginForm = document.getElementById('auth-login-form');
+  const signupForm = document.getElementById('auth-signup-form');
+  const loginTab = document.getElementById('tab-login');
+  const signupTab = document.getElementById('tab-signup');
+  
+  if (tab === 'login') {
+    loginForm.classList.remove('hidden');
+    signupForm.classList.add('hidden');
+    loginTab.classList.add('bg-primary', 'text-on-primary');
+    loginTab.classList.remove('text-on-surface-variant');
+    signupTab.classList.remove('bg-primary', 'text-on-primary');
+    signupTab.classList.add('text-on-surface-variant');
+  } else {
+    signupForm.classList.remove('hidden');
+    loginForm.classList.add('hidden');
+    signupTab.classList.add('bg-primary', 'text-on-primary');
+    signupTab.classList.remove('text-on-surface-variant');
+    loginTab.classList.remove('bg-primary', 'text-on-primary');
+    loginTab.classList.add('text-on-surface-variant');
+  }
+}
+
+function handleLogin() {
+  showToast('Logged in successfully! 🎉');
+  setTimeout(() => navigate('home'), 800);
+}
+
+// ─── CART TABS ────────────────────────────────────────────
+function switchCartTab(tab) {
+  const cartTab = document.getElementById('cart-tab');
+  const wishlistTab = document.getElementById('wishlist-tab');
+  const cartSection = document.getElementById('cart-items-section');
+  
+  if (tab === 'cart') {
+    cartTab.classList.add('bg-primary', 'text-on-primary');
+    cartTab.classList.remove('text-on-surface-variant');
+    wishlistTab.classList.remove('bg-primary', 'text-on-primary');
+    wishlistTab.classList.add('text-on-surface-variant');
+    if (cartSection) cartSection.style.opacity = '1';
+  } else {
+    wishlistTab.classList.add('bg-primary', 'text-on-primary');
+    wishlistTab.classList.remove('text-on-surface-variant');
+    cartTab.classList.remove('bg-primary', 'text-on-primary');
+    cartTab.classList.add('text-on-surface-variant');
+    showToast('Showing wishlist items ❤️');
+  }
+}
+
+// ─── SELLER TABS ─────────────────────────────────────────
+function switchSellerTab(tab) {
+  // Update nav
+  document.querySelectorAll('.seller-nav').forEach(link => {
+    if (link.dataset.tab === tab) {
+      link.classList.add('bg-blue-100', 'text-blue-800', 'font-bold');
+      link.classList.remove('text-slate-500', 'hover:bg-slate-100');
+    } else {
+      link.classList.remove('bg-blue-100', 'text-blue-800', 'font-bold');
+      link.classList.add('text-slate-500', 'hover:bg-slate-100');
+    }
+  });
+  
+  // Show/hide tab content
+  document.querySelectorAll('.seller-tab').forEach(t => t.classList.add('hidden'));
+  const active = document.getElementById('seller-' + tab);
+  if (active) active.classList.remove('hidden');
+}
+
+// ─── AGE FILTER ───────────────────────────────────────────
+function filterAge(age) {
+  const section = document.getElementById('age-' + age);
+  if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast('Showing toys for ' + age + ' 👶');
+}
+
+// ─── CHATBOT ─────────────────────────────────────────────
+const BOT_RESPONSES = {
+  'track': 'Your order #LUDO-99284 is currently **In Transit** and is expected to arrive by **Wednesday, 24 October**. It\'s near the Mumbai hub right now! 📦',
+  'return': 'We offer a **30-day no-questions-asked return policy**! Simply go to your order, click "Return Item", and we\'ll arrange a free pickup. Refund is processed in 3-5 business days. 🔄',
+  'refund': 'I\'ve initiated your refund request for order #LUDO-99280. You\'ll receive ₹3,499 back in your account within **3-5 business days**. 💰',
+  'cancel': 'To cancel your order, please go to **My Orders** and click "Cancel Order" (available before shipping). Need help? I can do it for you! ✅',
+  'toy': 'For 2-year-olds, I recommend: 🧱 Stacking Blocks, 🐘 Soft Plush toys, or 🌈 Shape Sorters. All our toys are BIS certified and completely safe!',
+  'payment': 'We accept **UPI, Credit/Debit Cards, Net Banking, Wallets** (Paytm, PhonePe, GPay), and **Cash on Delivery**! All payments are secured by Razorpay. 💳',
+  'delivery': 'Standard delivery takes **3-5 business days**. Express delivery (1-2 days) is available for ₹99 extra. Free shipping on orders above ₹999! 🚚',
+  'default': 'Thanks for your question! I\'m connecting you with the right information. Could you provide more details? You can also call us at **1800-LUDO-TOY** (Mon-Sat, 9AM-6PM). 😊'
+};
+
+function getChatResponse(msg) {
+  const lower = msg.toLowerCase();
+  if (lower.includes('track') || lower.includes('order')) return BOT_RESPONSES.track;
+  if (lower.includes('return')) return BOT_RESPONSES.return;
+  if (lower.includes('refund')) return BOT_RESPONSES.refund;
+  if (lower.includes('cancel')) return BOT_RESPONSES.cancel;
+  if (lower.includes('toy') || lower.includes('recommend') || lower.includes('year old')) return BOT_RESPONSES.toy;
+  if (lower.includes('payment') || lower.includes('pay')) return BOT_RESPONSES.payment;
+  if (lower.includes('deliver') || lower.includes('arriv') || lower.includes('ship')) return BOT_RESPONSES.delivery;
+  return BOT_RESPONSES.default;
+}
+
+function addChatMsg(userMsg) {
+  navigate('chatbot');
+  const container = document.getElementById('chat-messages');
+  if (!container) return;
+  
+  // User message
+  const userDiv = document.createElement('div');
+  userDiv.className = 'flex justify-end chat-bubble-enter';
+  userDiv.innerHTML = `<div class="bg-primary text-on-primary rounded-xl rounded-tr-none p-3 max-w-[80%] text-sm">${userMsg}</div>`;
+  container.appendChild(userDiv);
+  
+  // Bot typing indicator
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'flex gap-3 chat-bubble-enter';
+  typingDiv.innerHTML = `
+    <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center flex-shrink-0">
+      <span class="material-symbols-outlined text-on-primary-container text-sm">smart_toy</span>
+    </div>
+    <div class="bg-surface-container-low rounded-xl rounded-tl-none p-3">
+      <div class="flex gap-1"><span class="w-2 h-2 bg-on-surface-variant rounded-full animate-bounce" style="animation-delay:0ms"></span><span class="w-2 h-2 bg-on-surface-variant rounded-full animate-bounce" style="animation-delay:150ms"></span><span class="w-2 h-2 bg-on-surface-variant rounded-full animate-bounce" style="animation-delay:300ms"></span></div>
+    </div>`;
+  container.appendChild(typingDiv);
+  container.scrollTop = container.scrollHeight;
+  
+  // Bot response after delay
+  setTimeout(() => {
+    typingDiv.remove();
+    const botDiv = document.createElement('div');
+    botDiv.className = 'flex gap-3 chat-bubble-enter';
+    botDiv.innerHTML = `
+      <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-on-primary-container text-sm">smart_toy</span>
+      </div>
+      <div class="bg-surface-container-low rounded-xl rounded-tl-none p-3 max-w-[80%] text-sm">${getChatResponse(userMsg)}</div>`;
+    container.appendChild(botDiv);
+    container.scrollTop = container.scrollHeight;
+  }, 1000);
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  if (!input) return;
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  addChatMsg(msg);
+}
+</script>
+
+</body>
+</html>
